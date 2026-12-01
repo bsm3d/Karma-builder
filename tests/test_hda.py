@@ -154,6 +154,6 @@ else:
 
 # la version du header est écrite à la main, elle doit suivre SCRIPT_VERSION
 header = source("bsm_karma", "config.py").split('\n')[:8]
-t.check("file header carries the current version", any("Version : " + k.SCRIPT_VERSION in line for line in header), header[1])
+t.check("file header carries the current version", any("Version du fichier : " + k.SCRIPT_VERSION in line for line in header), header[:4])
 
 t.done()
