@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Small readers for the HDRI preview: Radiance .hdr and OpenEXR files, which Qt cannot open by itself.
 
 # Houdini : 21 and 22 (plain Python, also runs without Houdini)

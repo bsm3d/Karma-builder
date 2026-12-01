@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Random materials: a colour and a finish drawn from ranges that the user sets.
 
 # Houdini : 21 and 22 (plain Python, also runs without Houdini)

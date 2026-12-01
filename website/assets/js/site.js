@@ -1,6 +1,6 @@
 // BSM Karma Builder
 // © Benoit Saint-Moulin - 2026
-// Version du fichier : 1.6.0
+// Version du fichier : 1.6.1
 // Fonction du fichier : Script of the Karma Builder website: menu button, contact form and the page view counter.
 
 // Karma Builder website - menu button, contact form and the page view counter

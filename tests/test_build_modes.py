@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Builds every scene mode and checks that the settings reached the nodes.
 
 # On H22 many guessed parameter names did not exist, and the quiet setters hid it.

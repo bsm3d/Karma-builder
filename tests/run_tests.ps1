@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Script that runs the Karma Builder test suite against an installed Houdini.
 
 # Runs the Karma Builder tests against an installed Houdini. Exit code 0 when every check passed, 1 otherwise.

@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Checks the website .htaccess on a real Apache: headers, deny rules, the 404 page and large request bodies.
 
 # Needs a throwaway Apache serving a copy of the folder (AllowOverride All, mod_headers, mod_setenvif). Never the live site.

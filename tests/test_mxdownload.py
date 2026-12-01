@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Checks the ambientCG and Poly Haven downloads: the requests, the checks on what a server sends, and the unzip.
 
 # A fake session stands in for the network, with the answer shapes of the two services: no real download is made.

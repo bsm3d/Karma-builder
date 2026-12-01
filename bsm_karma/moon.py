@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Moon placement on the ecliptic from the sun and the phase, with its material and the halo sphere around the disc.
 
 # Houdini : 21 and 22

@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Checks the sky composite: plate of stars, planets, Milky Way, moon and 2D clouds, and the render with its depth.
 
 # Needs a real Karma render (CPU, a few seconds).

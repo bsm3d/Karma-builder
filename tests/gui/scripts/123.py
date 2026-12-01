@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : GUI lifecycle test for bsm_karma, run by Houdini at startup through tests/run_tests.ps1.
 
 # Checks camera choice, panels, Clear All, Esc, relaunch and module reload, and that nothing is left after a close.
@@ -560,6 +560,38 @@ def step_nightsky():
 
 
 # ------------------------------------------------------------------------
+# Render to Disk with the sky composite, from the dialog: the picture has to be there before the composite reads it
+def step_skydisk():
+    ui = S["ui"]
+    out = os.path.join(tempfile.gettempdir(), "bsm_karma_tests", "gui_sky").replace("\\", "/")
+    os.makedirs(out, exist_ok=True)
+    for name in os.listdir(out):
+        os.remove(os.path.join(out, name))
+    ui.combo_scene_mode.setCurrentText("Environment")
+    ui.combo_env_type.setCurrentText("Physical Sky")
+    ui.combo_engine.setCurrentText("cpu")
+    ui.spin_resX.setValue(96)
+    ui.spin_resY.setValue(54)
+    ui.sld_samples.setValue(1)
+    ui.sld_sky_elev.setValue(-20.0)
+    ui.chk_exact.setChecked(False)
+    ui.chk_stars.setChecked(True)
+    ui.chk_sky_plate.setChecked(True)
+    ui.line_out.setText(out + "/night.exr")
+    pump()
+    ui.on_render_disk()
+    pump()
+    said = [line for line in ui.txt_log.toPlainText().splitlines() if "sky" in line.lower()][-3:]
+    check("render to disk: the sky composite is made from the dialog", os.path.exists(out + "/night_sky.exr"), said)
+    wait = hou.node("/stage/render_to_disk").parm("soho_foreground")
+    check("render to disk: and the ROP waits again only as it did before", wait is None or wait.eval() == 0)
+    ui.chk_sky_plate.setChecked(False)
+    ui.chk_stars.setChecked(False)
+    ui.sld_sky_elev.setValue(30.0)
+    pump()
+
+
+# ------------------------------------------------------------------------
 # The smallest window the dialog allows: no tab needs a horizontal scroll bar there
 def step_small():
     ui = S["ui"]
@@ -635,10 +667,10 @@ ALL = {
     "wait": (4000, lambda: say("waited")),
     "gallery": (1500, step_gallery), "gallery_close": (1500, step_gallery_close), "dlgclose": (1500, step_dlgclose),
     "setup": (2500, step_setup), "layout": (800, step_layout), "preview": (800, step_preview), "hdri": (800, step_hdri_preview), "cameras": (800, step_cameras), "panels": (800, step_panels),
-    "live": (800, step_live), "nightsky": (800, step_nightsky), "small": (800, step_small), "shader": (800, step_shader), "network": (800, step_network), "catalog": (800, step_catalog_and_clear), "escape": (500, step_escape), "after": (1200, step_after_escape),
+    "live": (800, step_live), "nightsky": (800, step_nightsky), "small": (800, step_small), "skydisk": (800, step_skydisk), "shader": (800, step_shader), "network": (800, step_network), "catalog": (800, step_catalog_and_clear), "escape": (500, step_escape), "after": (1200, step_after_escape),
     "cycles": (500, step_cycles), "hda": (500, step_hda), "quit": (500, step_quit),
 }
-ORDER = os.environ.get("BSM_STEPS", "setup,layout,preview,hdri,cameras,panels,live,nightsky,small,shader,network,catalog,escape,after,cycles,hda,quit").split(",")
+ORDER = os.environ.get("BSM_STEPS", "setup,layout,preview,hdri,cameras,panels,live,nightsky,skydisk,small,shader,network,catalog,escape,after,cycles,hda,quit").split(",")
 STEPS = [ALL[name] for name in ORDER]
 
 

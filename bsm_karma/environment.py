@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Creates the camera, lights, sky, fog, clouds and moon in the Solaris stage for the Karma build.
 
 # Houdini : 21 and 22

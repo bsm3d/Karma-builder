@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : The Karma Builder dialog window: assembles the tabs, collects the settings and runs the build.
 
 # Houdini : 21 and 22

@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Shader tab of the Karma Builder dialog, with the basic materials and a simple editor for the material of a prim.
 
 # Houdini : 21 and 22

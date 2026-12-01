@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Export tab of the Karma Builder dialog, with the output settings, the render buttons and the viewport tools.
 
 # Houdini : 21 and 22
@@ -274,8 +274,23 @@ class ExportTab:
                 self.log_message("[WARN] Render to Disk: no Render button on {}, press it in the node.".format(rp.path()))
                 return
             self.log_message("Launching Render to Disk...")
+            self._render_then_compose(rp, execute)
+
+    # ------------------------------------------------------------
+    # attention -> bug = in the interface the ROP starts husk and gives the hand back at once: the sky composite looked for a picture that
+    # was not written yet ("cannot read"). With the composite on, the ROP waits for the end of the render, then gets its setting back.
+    def _render_then_compose(self, rop, execute):
+        config = self._collect_config()
+        wait = rop.parm("soho_foreground") if wants_plate(config) else None
+        before = wait.eval() if wait is not None else 0
+        try:
+            if wait is not None:
+                wait.set(1)
             execute.pressButton()
-            self._compose_sky_after_render(rp)
+        finally:
+            if wait is not None:
+                wait.set(before)
+        self._compose_sky_after_render(rop)
 
     # ------------------------------------------------------------
     # bug trouvé et fixé: the note showed with the box ticked even in Studio or with an HDRI, where Render to Disk composes nothing

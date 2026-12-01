@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Runs the build: cleanup of the old tool nodes, geometry merge, and setup_karma_environment that assembles the Karma network.
 
 # Houdini : 21 and 22

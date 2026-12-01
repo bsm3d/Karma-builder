@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Creates the Karma Builder shelf button from inside Houdini and installs the package there when it is needed.
 
 # Houdini : 21 and 22

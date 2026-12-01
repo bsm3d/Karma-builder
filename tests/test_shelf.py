@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Checks the shelf button and the package install: the shelf file, the copy of the package and the preferences folder checks.
 
 # Revision : 16-10-2026 | Auteur : BSM

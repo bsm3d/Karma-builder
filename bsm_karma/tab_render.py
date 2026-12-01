@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.0
+# Version du fichier : 1.6.1
 # Fonction du fichier : Render tab of the Karma Builder dialog, with the denoiser, filter and ray limit settings.
 
 # Houdini : 21 and 22 (PySide6 only, no hou calls)
