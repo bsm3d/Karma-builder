@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Checks the basic materials and the .mtlx editing of the material editor: files written, values changed, textures kept.
 
 # In Houdini the files are also opened with USD.

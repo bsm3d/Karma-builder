@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Scene tab of the Karma Builder dialog, with the scene mode, quality, camera and the tool's own nodes.
 
 # Houdini : 21 and 22

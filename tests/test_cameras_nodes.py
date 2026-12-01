@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Checks the camera choice and network integrity: no orphan tool node, user nodes left alone, and the camera rules.
 
 # Revision : 10-10-2026 | Auteur : BSM

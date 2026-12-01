@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : GUI lifecycle test for bsm_karma, run by Houdini at startup through tests/run_tests.ps1.
 
 # Checks camera choice, panels, Clear All, Esc, relaunch and module reload, and that nothing is left after a close.

@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Checks the sky composite: plate of stars, planets, Milky Way, moon and 2D clouds, and the render with its depth.
 
 # Needs a real Karma render (CPU, a few seconds).
@@ -128,4 +128,12 @@ third_net.node("stars_add").destroy()
 fourth_net, _ = skycomp.build_comp_network(*paths2, 1, 1)
 t.check("a network missing a node of the tool is rebuilt whole", all(fourth_net.node(n) is not None for n in skycomp.COMP_NODES) and fourth_net.node("my_glow") is None
         and len([n for n in hou.node("/obj").children() if n.userData("bsm_karma_managed") == "1"]) == 1)
+# the halo of a very bright planet fades to nothing: it was cut by the square it is drawn in, a visible box in the sky
+glow = np.zeros((161, 161, 3), dtype=np.float32)
+skyplate._splat(np, glow, np.array([80.3]), np.array([79.6]), np.array([[60.0, 60.0, 60.0]]), np.array([7.0]))
+lit = glow[..., 0] > 0.0
+inner = lit & np.roll(lit, 1, 0) & np.roll(lit, -1, 0) & np.roll(lit, 1, 1) & np.roll(lit, -1, 1)
+rim = float(glow[..., 0][lit & ~inner].max())
+t.check("the halo of a bright planet ends at nothing, with no edge of a square", rim < 0.01 and glow[80, 80, 0] > 50.0, (rim, float(glow[80, 80, 0])))
+
 t.done()

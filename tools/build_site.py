@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Builds the static pages of the website from its source files, with the shared header and footer put in each page.
 
 # Houdini : 21 and 22 (plain Python, no Houdini needed)

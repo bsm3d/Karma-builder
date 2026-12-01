@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Sky plate drawing stars, planets, the Milky Way, the moon and its halo for a camera, to be composed under the render.
 
 # Houdini : 21 and 22
@@ -19,6 +19,7 @@ STAR_GAIN = 6.0
 STAR_SIGMA = 0.6                # pixels: the optical spread of a faint star
 GLOW_SIGMA = 7.0                # pixels: the halo of a bright one
 GLOW_FROM_FLUX = 1.5
+SPLAT_FLOOR = 0.002             # linear light: under this the tail of a dot is not seen
 MILKY_GAIN = 0.30
 
 # ------------------------------------------------------------
@@ -58,11 +59,15 @@ def pixel_directions(np, camera, width, height):
     return local @ camera["rotation"].T
 
 # ------------------------------------------------------------
-# A gaussian dot for each point: the colour is its peak, sigma its spread in pixels. The reach is three sigmas.
+# A gaussian dot for each point: the colour is its peak, sigma its spread in pixels. The reach is three sigmas, further for a bright one.
+# Fix erreur = at three sigmas the halo of a bright planet was still far from black: a square showed in the sky. The dot now ends where it
+# falls under the threshold (eight sigmas at most), and what is left there is taken off, so it ends round and at zero.
 def _splat(np, plane, columns, rows, colours, sigmas):
     height, width = plane.shape[:2]
     for column, row, colour, sigma in zip(columns, rows, colours, sigmas):
-        reach = int(math.ceil(3.0 * sigma))
+        peak = max(float(np.max(colour)), 1e-6)
+        spread = min(max(math.sqrt(2.0 * max(math.log(peak / SPLAT_FLOOR), 0.0)), 3.0), 8.0)
+        reach = int(math.ceil(spread * sigma))
         ix, iy = int(round(column)), int(round(row))
         if ix < -reach or iy < -reach or ix >= width + reach or iy >= height + reach:
             continue
@@ -71,6 +76,8 @@ def _splat(np, plane, columns, rows, colours, sigmas):
         if not keep_x.any() or not keep_y.any():
             continue
         weight = np.exp(-(((xs[keep_x] - column) ** 2)[None, :] + ((ys[keep_y] - row) ** 2)[:, None]) / (2.0 * sigma * sigma))
+        edge = math.exp(-(reach * reach) / (2.0 * sigma * sigma))
+        weight = np.maximum(weight - edge, 0.0) / (1.0 - edge)
         plane[np.ix_(ys[keep_y], xs[keep_x])] += weight[:, :, None] * colour[None, None, :]
 
 # ------------------------------------------------------------

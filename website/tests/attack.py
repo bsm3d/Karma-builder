@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Attack tests of the website: injection, XSS, header injection, bad methods, file leaks, bursts and spam.
 
 # PHP 8.1 or later on the path. Runs against a copy served by the PHP built-in server (several workers, needed for real bursts). Never the live site.

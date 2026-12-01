@@ -57,7 +57,7 @@
 </ol></nav>
   <article class="doc">
     <h1>User guide</h1>
-    <p class="lead">Version 1.6.1, for Houdini 21 and 22. Something not here? Try the <a href="/faq/">FAQ</a> or <a href="/contact/">write to me</a>.</p>
+    <p class="lead">Version 1.6.2, for Houdini 21 and 22. Something not here? Try the <a href="/faq/">FAQ</a> or <a href="/contact/">write to me</a>.</p>
 <h2 id="overview">Overview</h2>
 <p>Setting up a Karma render means wiring the same nodes again and again: a camera, a sky or dome light, a material library, render vars, Karma Render Settings and a USD Render ROP. Karma Builder does this from one window. You choose a scene mode, adjust sliders and press <strong>Build Environment Only</strong>; the tool creates the nodes in <code>/stage</code>, connects them in a fixed order and sets their parameters.</p>
 <p>The tool is meant to be run many times. It finds the nodes it created earlier and updates them instead of recreating them, so a render setup can be refined from the same window without losing hand edits, and your own nodes are never touched (see <a href="#incremental">Rebuilding safely</a>).</p>
@@ -449,8 +449,8 @@
   <tr><td><code>[WARN]</code></td><td>Something could not be done. The build usually continues. Typical cause: a parameter or node type that does not exist in your Houdini version. A line <code>N setting(s) not applied</code> at the end of a build names every setting the tool could not set (<code>node.parameter</code>, with <code>a|b</code> when it tried several names).</td></tr>
   <tr><td><code>[ERROR]</code></td><td>The build or an action stopped, for example because a node of yours has the same name as a tool node. The traceback is in the <a href="#debug-log">debug log file</a>.</td></tr>
 </table>
-<p>Each build starts with a line giving the Houdini version. <strong>About</strong> shows the logo, the version of the tool (<code>Version : 1.6.1</code>, a number that goes up with each improvement), the credits and the license. <strong>Which build is running</strong> is told by an id of 8 characters computed from the source of every module, and where the code was loaded from (a folder, a copy in <code>scripts/python</code>, or the HDA): it is in the first lines of each session of the debug log, with one word that says where the code was loaded from (<code>folder</code>, <code>installed</code> or <code>HDA</code>). On the HDA node, the <strong>Build</strong> line under its parameters shows the build that was compiled into the asset. It changes with every edit of the code, and it is the same for the same code wherever it runs from. <code>python tools/build_id.py</code> prints the id of the repository (Python only, no Houdini): if it matches the debug log, Houdini runs that code.</p>
-<figure><img src="/assets/img/shots/about.png?v=6028064a" alt="The About tab" loading="lazy" width="600"></figure>
+<p>Each build starts with a line giving the Houdini version. <strong>About</strong> shows the logo, the version of the tool (<code>Version : 1.6.2</code>, a number that goes up with each improvement), the credits and the license. <strong>Which build is running</strong> is told by an id of 8 characters computed from the source of every module, and where the code was loaded from (a folder, a copy in <code>scripts/python</code>, or the HDA): it is in the first lines of each session of the debug log, with one word that says where the code was loaded from (<code>folder</code>, <code>installed</code> or <code>HDA</code>). On the HDA node, the <strong>Build</strong> line under its parameters shows the build that was compiled into the asset. It changes with every edit of the code, and it is the same for the same code wherever it runs from. <code>python tools/build_id.py</code> prints the id of the repository (Python only, no Houdini): if it matches the debug log, Houdini runs that code.</p>
+<figure><img src="/assets/img/shots/about.png?v=3ed886e3" alt="The About tab" loading="lazy" width="600"></figure>
 <h4 id="debug-log">Debug log file</h4>
 <p>Below the Log, <strong>Write a debug log file</strong> (on by default) copies everything to a text file, <code>bsm_karma_debug.log</code>. It is more complete than the Log tab and is the file to send when something fails. It records:</p>
 <ul>
@@ -548,7 +548,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div>
-      <strong>Karma Builder</strong> 1.6.1<br>
+      <strong>Karma Builder</strong> 1.6.2<br>
       <span class="muted">A Karma render setup tool for SideFX Houdini 21 and 22.</span>
     </div>
     <div>
@@ -561,6 +561,6 @@
     </div>
   </div>
 </footer>
-<script src="/assets/js/site.js?v=6d7b1d7f" defer></script>
+<script src="/assets/js/site.js?v=e0e4248e" defer></script>
 </body>
 </html>

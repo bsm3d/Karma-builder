@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Reduces NASA's Milky Way map to the small linear EXR file that the night sky reads.
 
 # Source: NASA Deep Star Maps 2020 (https://svs.gsfc.nasa.gov/4851/), milkyway_2020_4k.exr, 4096 x 2048, linear, half float.

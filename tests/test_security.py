@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Security tests for untrusted text used by the tool: drag payload, remote catalog metadata and scene paths.
 
 # Untrusted text must never reach something that evaluates it: hou.text.expandString runs backtick expressions (verified on H22), and so do node parms on cook.

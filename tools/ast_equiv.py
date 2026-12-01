@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Checks that a style pass changed no code by comparing the AST of each file with its version at a git revision.
 
 # Houdini : 21 and 22 (plain Python, no Houdini needed)

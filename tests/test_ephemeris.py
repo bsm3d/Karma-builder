@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Checks the ephemeris against dated events: sun, moon, planets, sidereal time, precession and the exact sky of a build.
 
 # Revision : 21-10-2026 | Auteur : BSM

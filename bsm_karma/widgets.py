@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Combo box, prim tree and tab scroll wrapper, the shared Qt widgets of the Karma Builder dialog.
 
 # Houdini : 21 and 22

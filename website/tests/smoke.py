@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.1
+# Version du fichier : 1.6.2
 # Fonction du fichier : Functional tests of the website: a copy runs on the PHP built-in server and each check is a real request.
 
 # Functional tests, each one a real request to a copy on the PHP built-in server (PHP 8.1 or later on the path).
