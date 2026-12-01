@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Takes the documentation screenshots into the BSM_SHOT_DIR folder, launched by tests/run_tests.ps1 with its screenshot switch.
 
 # Takes the documentation screenshots into BSM_SHOT_DIR (default docs/screenshots): a sphere and a cube, MaterialX on the sphere, offline sources only.

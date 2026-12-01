@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Shared setup for the headless Karma Builder tests, run with hython through tests/run_tests.ps1.
 
 # Shared setup for the headless tests, run with hython (tests/run_tests.ps1).

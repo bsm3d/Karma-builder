@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : The Karma Builder dialog window: assembles the tabs, collects the settings and runs the build.
 
 # Houdini : 21 and 22
@@ -266,6 +266,7 @@ class KarmaBuilderUI(SceneTab, LightingTab, AtmosphereTab, MaterialsTab, ShaderT
                 self.sky_presets = _valid_presets(data.get("sky_presets", {}), ("elv", "s_int", "turb", "sk_int", "hz"), "sky", notes)
                 self.fog_presets = _valid_presets(data.get("fog_presets", {}), ("dens", "h", "rad", "phase"), "fog", notes)
                 self.cloud_presets = _valid_presets(data.get("cloud_presets", {}), ("dens", "alt", "scale"), "cloud", notes)
+                self.city_presets = _valid_presets(data.get("city_presets", {}), ("lat", "lon"), "city", notes)
                 return
         except (OSError, ValueError, AttributeError) as e:
             self._pending_logs.append("Failed to load the presets: {}".format(e))
@@ -274,6 +275,7 @@ class KarmaBuilderUI(SceneTab, LightingTab, AtmosphereTab, MaterialsTab, ShaderT
         self.sky_presets = {"Clear Sky (Midday)": {"elv": 60.0, "s_int": 3.0, "turb": 2.8, "sk_int": 2.0, "hz": 2.0, "sun_t": 5500, "amb_r": 1.0, "amb_g": 1.0, "amb_b": 1.0, "atm_r": 1.0, "atm_m": 0.5}}
         self.fog_presets = {"Light Mist": {"dens": 0.05, "h": 20.0, "rad": 150.0, "phase": 0.2, "ns": 0.1, "na": 0.2}}
         self.cloud_presets = {"Low Cumulus": {"dens": 0.20, "alt": 80.0, "scale": 150.0, "div": 5, "clip": 0.45}}
+        self.city_presets = {"Brussels": {"lat": 50.85, "lon": 4.35}}
 
     # ------------------------------------------------------------
     def _set_form_field_visible(self, form_layout, field, visible):

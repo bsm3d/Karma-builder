@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Debug log file for Karma Builder and the guard around the button handlers that writes any error to that log.
 
 # Houdini : 21 and 22

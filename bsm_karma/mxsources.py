@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Downloads MaterialX materials from ambientCG and Poly Haven with no extra install, checking the server replies and unzipping them.
 
 # Houdini : 21 and 22 (plain Python, also runs without Houdini)
@@ -176,6 +176,58 @@ def polyhaven_names(assets):
     return sorted((name for name in assets if NAME_RE.match(str(name))), key=str.lower)
 
 # ------------------------------------------------------------
+# Every file the API lists for an asset, by its name; only those of Poly Haven's own server.
+def _polyhaven_urls(files):
+    found, todo = {}, [files]
+    while todo:
+        item = todo.pop()
+        if isinstance(item, dict):
+            url = item.get("url")
+            if isinstance(url, str) and urlparse(url).scheme == "https" and (urlparse(url).hostname or "").endswith(".polyhaven.org"):
+                found.setdefault(url.rsplit("/", 1)[-1], url)
+            todo.extend(item.values())
+    return found
+
+# ------------------------------------------------------------
+# bug trouvé et fixé: the .mtlx of Poly Haven names textures its own list does not deliver (roughness in .exr when the .jpg comes, a colour
+# called diff when the asset only has coll1, a displacement left out): the material rendered white or flat. Each missing name takes the
+# file already there under another extension, else the one the API lists, and the .mtlx follows. Returns the new .mtlx text.
+def _polyhaven_fill_gaps(session, files, target, mtlx_text, log, cancel):
+    urls = None
+    for ref in sorted(set(re.findall(r'value="([^"]+\.(?:png|jpg|jpeg|exr))"', mtlx_text, re.IGNORECASE)))[:MAX_FILES]:
+        try:
+            rel = relative_path(ref)
+        except DownloadError:
+            continue
+        if os.path.isfile(os.path.join(target, rel)):
+            continue
+        folder, name = os.path.split(rel)
+        stem, extension = os.path.splitext(name)
+        stems = [stem] + ([stem.replace("_diff_", "_coll1_")] if "_diff_" in stem else [])
+        names = []
+        for one in stems:
+            names.extend(one + ending for ending in (extension, ".png", ".jpg", ".exr") if one + ending not in names)
+        chosen = next((n for n in names if os.path.isfile(os.path.join(target, folder, n))), None)
+        if chosen is None:
+            if urls is None:
+                urls = _polyhaven_urls(files)
+            for candidate in (n for n in names if n in urls):
+                try:
+                    data = _fetch(session, urls[candidate], cancel, MAX_FILE_BYTES)
+                except (DownloadError, OSError):
+                    continue
+                _write(target, "/".join(part for part in (folder, candidate) if part), data)
+                chosen = candidate
+                break
+        if chosen is None:
+            log("[WARN] Poly Haven has no file for the texture {}: the material renders without it.".format(name))
+            continue
+        replacement = "/".join(part for part in (folder, chosen) if part)
+        log("Texture {} taken as {}".format(name, chosen))
+        mtlx_text = mtlx_text.replace('"{}"'.format(ref), '"{}"'.format(replacement))
+    return mtlx_text
+
+# ------------------------------------------------------------
 # The .mtlx of an asset and its textures, in <folder>/<id>_materialx/. EXR textures are taken as PNG when the server has
 # them, like materialxmaterials does, and the .mtlx is changed to match. Returns the .mtlx path.
 def download_polyhaven(session, asset_id, resolution, folder, log, cancel=None):
@@ -215,4 +267,5 @@ def download_polyhaven(session, asset_id, resolution, folder, log, cancel=None):
         _write(target, rel, data)
     for old, new in renames.items():
         mtlx_text = mtlx_text.replace(old, new)
+    mtlx_text = _polyhaven_fill_gaps(session, files, target, mtlx_text, log, cancel)
     return _write(target, "{}.mtlx".format(asset_id), mtlx_text.encode("utf-8"))

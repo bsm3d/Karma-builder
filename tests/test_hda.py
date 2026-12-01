@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Checks the Karma Builder HDA: built from the sources, installable, and passing its input through.
 
 # Also fails when the committed bsm_karma_builder.hda is out of date.

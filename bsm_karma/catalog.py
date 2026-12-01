@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Material catalog checks: reachability of the AMD library, trust of catalog drops, and the stage prims that receive a material.
 
 # Houdini : 21 and 22

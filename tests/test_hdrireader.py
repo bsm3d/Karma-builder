@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Checks the HDRI preview readers: Radiance .hdr and OpenEXR files, tone mapping and damaged files.
 
 # Revision : 16-10-2026 | Auteur : BSM

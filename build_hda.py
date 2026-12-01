@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Builds the Karma Builder HDA from the project files when run with hython, with an optional output path.
 
 # Houdini : 21 and 22 (run with hython)

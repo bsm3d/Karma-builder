@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Night sky built as Karma geometry: stars as points with halo and twinkle, planets, and the Milky Way picture.
 
 # Houdini : 21 and 22

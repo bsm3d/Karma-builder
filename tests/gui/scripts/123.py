@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : GUI lifecycle test for bsm_karma, run by Houdini at startup through tests/run_tests.ps1.
 
 # Checks camera choice, panels, Clear All, Esc, relaunch and module reload, and that nothing is left after a close.
@@ -560,6 +560,46 @@ def step_nightsky():
 
 
 # ------------------------------------------------------------------------
+# the City menu of Place and Date: a city sets the latitude and the longitude, a slider moved by hand says Custom
+def step_city():
+    ui = S["ui"]
+    ui.combo_scene_mode.setCurrentText("Environment")
+    ui.combo_env_type.setCurrentText("Physical Sky")
+    ui.chk_exact.setChecked(True)
+    pump()
+    combo = getattr(ui, "combo_city", None)
+    names = [combo.itemText(i) for i in range(combo.count())] if combo is not None else []
+    check("city: the menu starts with Custom and holds the cities of the presets", names[:1] == ["-- Custom --"] and len(names) > 20
+          and all(name in names for name in ("Brussels", "New York", "Tokyo", "Sydney")), names[:6])
+    check("city: every city has a possible place", bool(names) and all(-90.0 <= e["lat"] <= 90.0 and -180.0 <= e["lon"] <= 180.0
+          for e in ui.city_presets.values()))
+    if combo is None:
+        return
+    combo.setCurrentText("Brussels")
+    pump()
+    before = ui.lbl_exact_info.text()
+    combo.setCurrentText("Tokyo")
+    pump()
+    place = (ui.sld_star_lat.value(), ui.sld_star_lon.value())
+    check("city: picking Tokyo sets the latitude and the longitude", abs(place[0] - 35.68) < 0.006 and abs(place[1] - 139.69) < 0.006, place)
+    check("city: and the name stays shown", combo.currentText() == "Tokyo", combo.currentText())
+    check("city: the exact sky follows the city", ui.lbl_exact_info.text() != before and bool(before), (before, ui.lbl_exact_info.text()))
+    config = ui._collect_config()
+    check("city: and the place reaches the build", abs(config["stars_latitude"] - 35.68) < 0.006 and abs(config["stars_longitude"] - 139.69) < 0.006)
+    ui.sld_star_lat.setValue(10.0)
+    pump()
+    check("city: a latitude moved by hand says Custom", combo.currentText() == "-- Custom --", combo.currentText())
+    combo.setCurrentText("Paris")
+    ui.sld_star_lon.setValue(-3.0)
+    pump()
+    check("city: and a longitude too", combo.currentText() == "-- Custom --" and abs(ui.sld_star_lat.value() - 48.86) < 0.006, (combo.currentText(), ui.sld_star_lat.value()))
+    ui.chk_exact.setChecked(False)
+    ui.sld_star_lat.setValue(45.0)
+    ui.sld_star_lon.setValue(0.0)
+    pump()
+
+
+# ------------------------------------------------------------------------
 # Render to Disk with the sky composite, from the dialog: the picture has to be there before the composite reads it
 def step_skydisk():
     ui = S["ui"]
@@ -667,10 +707,10 @@ ALL = {
     "wait": (4000, lambda: say("waited")),
     "gallery": (1500, step_gallery), "gallery_close": (1500, step_gallery_close), "dlgclose": (1500, step_dlgclose),
     "setup": (2500, step_setup), "layout": (800, step_layout), "preview": (800, step_preview), "hdri": (800, step_hdri_preview), "cameras": (800, step_cameras), "panels": (800, step_panels),
-    "live": (800, step_live), "nightsky": (800, step_nightsky), "small": (800, step_small), "skydisk": (800, step_skydisk), "shader": (800, step_shader), "network": (800, step_network), "catalog": (800, step_catalog_and_clear), "escape": (500, step_escape), "after": (1200, step_after_escape),
+    "live": (800, step_live), "nightsky": (800, step_nightsky), "small": (800, step_small), "city": (800, step_city), "skydisk": (800, step_skydisk), "shader": (800, step_shader), "network": (800, step_network), "catalog": (800, step_catalog_and_clear), "escape": (500, step_escape), "after": (1200, step_after_escape),
     "cycles": (500, step_cycles), "hda": (500, step_hda), "quit": (500, step_quit),
 }
-ORDER = os.environ.get("BSM_STEPS", "setup,layout,preview,hdri,cameras,panels,live,nightsky,skydisk,small,shader,network,catalog,escape,after,cycles,hda,quit").split(",")
+ORDER = os.environ.get("BSM_STEPS", "setup,layout,preview,hdri,cameras,panels,live,nightsky,city,skydisk,small,shader,network,catalog,escape,after,cycles,hda,quit").split(",")
 STEPS = [ALL[name] for name in ORDER]
 
 

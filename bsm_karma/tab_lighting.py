@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Lighting tab of the Karma Builder dialog, with the HDRI and physical sky controls.
 
 # Houdini : 21 and 22
@@ -134,13 +134,20 @@ class LightingTab:
         # the place and the date: opens by itself with the exact sky
         self.fold_place = FoldGroup("Place and Date", opened=False)
         form_place = self.fold_place.form
-        self.sld_star_lat = FloatSlider(-90.0, 90.0, 45.0, decimals=1)
+        self.combo_city = QtWidgets.QComboBox()
+        self.combo_city.addItems(["-- Custom --"] + list(self.city_presets))
+        self.combo_city.setToolTip("A city sets the latitude and the longitude. The time stays in UT. More cities can be added in presets.json.")
+        form_place.addRow("City:", self.combo_city)
+        self.sld_star_lat = FloatSlider(-90.0, 90.0, 45.0, decimals=2)
         self.sld_star_lat.setToolTip("Latitude of the observer: how high the celestial pole stands above the north horizon (north is -Z). "
                                      "It tilts the stars and the path of the moon, with or without the exact sky.")
         form_place.addRow("Latitude:", self.sld_star_lat)
         self.sld_star_lon = FloatSlider(-180.0, 180.0, 0.0, decimals=2)
         self.sld_star_lon.setToolTip("Longitude of the observer, east is positive (Paris 2.35, New York -74). Exact Sky only.")
         form_place.addRow("Longitude:", self.sld_star_lon)
+        self.combo_city.currentIndexChanged.connect(self.on_city_picked)
+        for slider in (self.sld_star_lat, self.sld_star_lon):
+            slider.valueChanged.connect(self.on_place_edited)
         today = datetime.datetime.now(datetime.timezone.utc)
         row_date = QtWidgets.QHBoxLayout()
         self.spin_sky_year = QtWidgets.QSpinBox()
@@ -399,6 +406,24 @@ class LightingTab:
         tabs.addTab(self.tab_night_scroll, "Night Sky")
         self._config_tabs.append(tab_night)
         self._update_exact_info()
+
+    # ------------------------------------------------------------
+    def on_city_picked(self, *_):
+        entry = self.city_presets.get(self.combo_city.currentText())
+        if entry is None:
+            return
+        # attention -> the sliders say Custom when they move: not while the city itself moves them
+        self._picking_city = True
+        try:
+            self.sld_star_lat.setValue(float(entry["lat"]))
+            self.sld_star_lon.setValue(float(entry["lon"]))
+        finally:
+            self._picking_city = False
+
+    # ------------------------------------------------------------
+    def on_place_edited(self, *_):
+        if not getattr(self, "_picking_city", False):
+            self.combo_city.setCurrentIndex(0)
 
     # ------------------------------------------------------------
     # With the exact sky on, the sun, the moon and the sidereal time come from the date: their sliders are put aside and a line

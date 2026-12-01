@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Checks the ambientCG and Poly Haven downloads: the requests, the checks on what a server sends, and the unzip.
 
 # A fake session stands in for the network, with the answer shapes of the two services: no real download is made.
@@ -151,6 +151,40 @@ del routes2[base + "/png/2k/rock1/rock1_diff_2k.png"]
 routes2[base + "/exr/2k/rock1/rock1_diff_2k.exr"] = b"EXRDATA"
 out2 = mx.download_polyhaven(Session(routes2), "rock1", "2k", os.path.join(work, "exr"), logs.append)
 t.check("without a PNG the EXR is used and the .mtlx is untouched", ".exr" in open(out2).read() and os.path.isfile(os.path.join(os.path.dirname(out2), "textures", "rock1_diff_2k.exr")))
+
+# ------------------------------------------------------------
+# seen on the real site (leather_red_02, marble_01...): the .mtlx asks for names its include list does not deliver
+jpg = base + "/jpg/2k/stone/stone_"
+files_gap = {"mtlx": {"2k": {"mtlx": {"url": base + "/mtlx/2k/stone/stone.mtlx", "include": {
+    "textures/stone_coll1_2k.png": {"url": base + "/png/2k/stone/stone_coll1_2k.png"},
+    "textures/stone_rough_2k.jpg": {"url": jpg + "rough_2k.jpg"}}}}},
+    "Displacement": {"2k": {"png": {"url": base + "/png/2k/stone/stone_disp_2k.png"}}},
+    "coll1": {"2k": {"jpg": {"url": jpg + "coll1_2k.jpg"}}},
+    "evil": {"2k": {"png": {"url": "https://evil.example/stone_ao_2k.png"}}}}
+mtlx_gap = ('<materialx><input name="file" value="textures/stone_diff_2k.jpg"/><input name="file" value="textures/stone_rough_2k.exr"/>'
+            '<input name="file" value="textures/stone_disp_2k.png"/><input name="file" value="textures/stone_ao_2k.png"/>'
+            '<input name="file" value="textures/stone_gone_2k.png"/><input name="space" value="tangent"/></materialx>')
+routes_gap = {mx.POLYHAVEN_FILES_URL + "/stone": json.dumps(files_gap).encode(),
+              base + "/mtlx/2k/stone/stone.mtlx": mtlx_gap.encode(),
+              base + "/png/2k/stone/stone_coll1_2k.png": b"COLOUR", jpg + "coll1_2k.jpg": b"COLOURJPG", jpg + "rough_2k.jpg": b"ROUGH",
+              base + "/png/2k/stone/stone_disp_2k.png": b"DISP", "https://evil.example/stone_ao_2k.png": b"EVIL"}
+gap_logs, gap_session = [], Session(routes_gap)
+gap = mx.download_polyhaven(gap_session, "stone", "2k", os.path.join(work, "gap"), gap_logs.append)
+gap_text, gap_folder = open(gap).read(), os.path.dirname(gap)
+
+
+def asked(name):
+    return 'value="textures/{}"'.format(name) in gap_text
+
+
+t.check("a texture asked in .exr and delivered in .jpg: the .mtlx points at the file there is", asked("stone_rough_2k.jpg") and not asked("stone_rough_2k.exr"), gap_text)
+t.check("a colour asked as diff and offered as coll1 is used", asked("stone_coll1_2k.jpg") or asked("stone_coll1_2k.png"), gap_text)
+t.check("a texture left out of the include list is fetched", asked("stone_disp_2k.png") and open(os.path.join(gap_folder, "textures", "stone_disp_2k.png"), "rb").read() == b"DISP")
+wanted = [line.split('"')[0] for line in gap_text.split('value="textures/')[1:]]
+t.check("every texture named is on disk, but the one the site does not have", [w for w in wanted if not os.path.isfile(os.path.join(gap_folder, "textures", w))]
+        == ["stone_ao_2k.png", "stone_gone_2k.png"], wanted)
+t.check("and the missing ones are said", any("stone_gone_2k.png" in line and "WARN" in line for line in gap_logs), gap_logs)
+t.check("nothing is fetched from another host", not [url for url, _ in gap_session.calls if "evil.example" in url])
 
 for label, body, name, res in (
         ("an asset with no MaterialX", {"blend": {}}, "rock1", "2k"),

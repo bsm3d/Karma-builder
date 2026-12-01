@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Checks the Material Linker flow: geometry merge, MaterialX reference, rule, USD binding, removal and rebuild.
 
 # Revision : 10-10-2026 | Auteur : BSM

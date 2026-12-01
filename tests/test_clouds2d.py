@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Checks the 2D cloud picture: shape, coverage, seamless tiling, determinism, caching and a valid OpenEXR file.
 
 # Revision : 15-10-2026 | Auteur : BSM

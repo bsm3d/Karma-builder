@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.6.2
+# Version du fichier : 1.7.1
 # Fonction du fichier : Manual render check run with hython outside the test script, rendering a scene on CPU or XPU.
 
 # Manual check, not part of run_tests.ps1: renders a small sky and clouds scene on CPU or XPU, prints the time and the image path.

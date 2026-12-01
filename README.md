@@ -18,7 +18,7 @@ This is still version 1, and I am working on version 2.
 
 * Lighting setups in one click: environment, studio, 3-point, interior.
 * Karma Physical Sky with time of day presets and a basic or volumetric atmosphere, or an HDRI dome with exposure, rotation, temperature, tint and a preview.
-* Exact sky: the sun, the moon (position, phase, parallax), the five naked eye planets and the stars are placed for a date, a time (UT) and a latitude and longitude. The precision is a few arc minutes for the sun and the planets and about two for the moon. `tests/test_ephemeris.py` checks it against dated events.
+* Exact sky: the sun, the moon (position, phase, parallax), the five naked eye planets and the stars are placed for a date, a time (UT) and a place: pick a city or set the latitude and longitude. The precision is a few arc minutes for the sun and the planets and about two for the moon. `tests/test_ephemeris.py` checks it against dated events.
 * Night sky: a textured moon with its halo and a phase slider, the stars of the Yale Bright Star Catalogue as real points, and the Milky Way. They show when the sun is below -3 degrees and replace the day sky at -12.
 * Sky composite: the sky layers can be added after the render instead of being built in the scene. The tool renders with depth, draws the sky for the render camera and puts it under the geometry in a Copernicus network (`/obj/karma_sky_comp`). The output is then EXR, and these layers do not show in the Karma viewport. What you add to the network stays.
 * Fog and clouds: atmospheric fog, procedural volume clouds, or a much faster 2D cloud layer for the distance.
