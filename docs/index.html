@@ -90,7 +90,6 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
       </ul></li>
     <li><a href="#presets">Presets</a></li>
     <li><a href="#build-hda">Building the HDA</a></li>
-    <li><a href="#tests">Tests and screenshots</a></li>
     <li><a href="#compat">Houdini versions</a></li>
     <li><a href="#security">Safety checks</a></li>
     <li><a href="#troubleshooting">Troubleshooting</a></li>
@@ -548,28 +547,9 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <p>The loader serves the embedded modules to Python's import system as the package <code>bsm_karma_hda</code>, so the relative imports of the tool work as on disk and nothing clashes with a <code>bsm_karma</code> package on the Python path. A new version of the asset replaces the code of the old one, and the old window is closed first.</p>
 <div class="callout"><strong>Which Houdini to build with</strong>The asset is built with the Houdini that runs <code>hython</code>. To use it in both Houdini 21 and 22, build it with the older one.</div>
 
-<h2 id="tests">Tests and screenshots</h2>
-<p>The tests run with <code>hython</code> against an installed Houdini, from the project folder:</p>
-<pre><code>.\tests\run_tests.ps1 -Hfs "C:\Program Files\Side Effects Software\Houdini 22.0.466"</code></pre>
-<table>
-  <tr><th>Test file</th><th>Covers</th></tr>
-  <tr><td><code>test_build_modes.py</code></td><td>Every scene mode, the values that reach the nodes, 3D and 2D clouds, the volumetric atmosphere, the update mode.</td></tr>
-  <tr><td><code>test_material_linker.py</code></td><td>Geometry merge, references, rules, real USD bindings, the Edit Material node, rebuilds.</td></tr>
-  <tr><td><code>test_cameras_nodes.py</code></td><td>Cameras, and the rule that nodes of yours are never touched.</td></tr>
-  <tr><td><code>test_hdrireader.py</code></td><td>The HDRI preview readers: Radiance .hdr (flat and run-length), OpenEXR, tone mapping, damaged files.</td></tr>
-  <tr><td><code>test_pbrmaterial.py</code></td><td>The PBR material: the spec kept in the file, the graph of each map, texture sets found by names (ambientCG, Poly Haven), refusal of hostile paths, MaterialX validation of every case.</td></tr>
-  <tr><td><code>test_materialeditor.py</code></td><td>The basic materials and the editing of .mtlx files: the files written, values changed, textures kept, variants, checks; USD opens the files.</td></tr>
-  <tr><td><code>test_clouds2d.py</code></td><td>The 2D cloud picture: coverage, seamless, cache, valid OpenEXR.</td></tr>
-  <tr><td><code>test_mxdownload.py</code></td><td>The ambientCG and Poly Haven requests, with a fake network: hostile links, sizes, paths, unzip.</td></tr>
-  <tr><td><code>test_shelf.py</code></td><td>The shelf file, the copy of the package with its backup, the checks on the preferences folder.</td></tr>
-  <tr><td><code>test_hda.py</code></td><td>The built HDA: sections, loader, version, icon, up to date.</td></tr>
-  <tr><td><code>test_security.py</code></td><td>The safety checks (backticks, plain text, private folder, presets).</td></tr>
-</table>
-<p>Add <code>-Gui</code> to also run the window lifecycle test inside Houdini with the windows hidden (<code>-Visible</code> shows them). The runner prints one line per file; copy the <code>FAIL</code> lines when something fails. <code>-Screenshots</code> regenerates the pictures of this page from a real Houdini into <code>docs/screenshots</code>, with the same file names, and runs no test. The pictures in the repository were first made outside Houdini with a dark theme close to Houdini's, so a run of <code>-Screenshots</code> gives the exact Houdini look.</p>
-
 <h2 id="compat">Houdini versions</h2>
 <ul>
-  <li><strong>Supported:</strong> Houdini 21 and 22. Earlier versions are not supported; the Log warns when the major version is below 21. The test suite has been run on Houdini 22.0.466; Houdini 21 is still to be checked.</li>
+  <li><strong>Supported:</strong> Houdini 21 and 22. Earlier versions are not supported; the Log warns when the major version is below 21. The tool has been tested on Houdini 22.0.466; Houdini 21 is still to be checked.</li>
   <li><strong>Parameter names.</strong> Karma nodes do not always keep the same parameter names between releases. The tool uses the Houdini 22 names and tries older names when they are missing. A setting that no known name matches is skipped, and the Log says which one.</li>
   <li><strong>Qt.</strong> The interface goes through Houdini's <code>hutil.Qt</code>, so it runs on PySide2 or PySide6.</li>
   <li><strong>A node type that is missing</strong> (for example a cloud or fog node in a given version) makes that branch skip with a warning; the rest of the build goes on.</li>
@@ -639,12 +619,8 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   <tr><td><code>MainMenuCommon.xml</code></td><td>The BSM &rarr; Karma Builder menu entry, loaded through the package.</td></tr>
   <tr><td><code>toolbar/bsm_karma.shelf</code></td><td>Ready-made shelf with the button, loaded through the package.</td></tr>
   <tr><td><code>tools/build_id.py</code></td><td>Prints the build id of the repository, to compare with the one shown in the window.</td></tr>
-  <tr><td><code>tools/ast_equiv.py</code></td><td>Maintainer helper: compares the code with an earlier git revision, ignoring comments, to prove that a style pass changed nothing (<code>python tools/ast_equiv.py [REV]</code>).</td></tr>
-  <tr><td><code>tests/</code></td><td>Tests run with <code>hython</code> (<code>tests/run_tests.ps1</code>), and the screenshot script.</td></tr>
   <tr><td><code>docs/</code></td><td>This documentation and its screenshots (<code>docs/screenshots</code>).</td></tr>
-  <tr><td><code>website/</code></td><td>The site of the tool: home, user guide (built from this documentation), FAQ, contact form and private statistics, in PHP with SQLite.</td></tr>
   <tr><td><code>Informations/</code></td><td>License texts.</td></tr>
-  <tr><td><code>todo.txt</code></td><td>What is left to do, with the file concerned.</td></tr>
   <tr><td><code>bsm_karma_debug.log</code></td><td>Written by the tool (see <a href="#debug-log">Debug log file</a>). Ignored by git.</td></tr>
 </table>
 
