@@ -634,6 +634,9 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   <tr><td><code>debuglog</code></td><td>The debug log file and the guard around the button handlers.</td></tr>
   <tr><td><code>nodeutil</code></td><td>Create, mark and set nodes; ownership checks; pausing cooking.</td></tr>
   <tr><td><code>environment</code></td><td>Camera, lights, physical sky, fog and clouds.</td></tr>
+  <tr><td><code>ephemeris</code>, <code>moon</code>, <code>nightsky</code></td><td>The exact sky: where the sun, the moon, the planets and the stars are for a date, a time and a place; the moon and the night sky as Karma geometry.</td></tr>
+  <tr><td><code>skyplate</code>, <code>skycomp</code></td><td>The sky layers drawn for the render camera and composed under the render in a Copernicus network (Houdini 22).</td></tr>
+  <tr><td><code>randommaterials</code></td><td>Random materials: a colour and a finish drawn from ranges that you set.</td></tr>
   <tr><td><code>basicmaterials</code>, <code>mtlxedit</code>, <code>pbrmaterial</code>, <code>tab_shader</code></td><td>The Shader tab: the standard surface inputs and the basic materials, the reading and writing of .mtlx files, the PBR material and its texture set, the tab itself.</td></tr>
   <tr><td><code>localmaterials</code></td><td>Downloaded material files dragged onto prims: the payload, the checks on the files, thumbnails.</td></tr>
   <tr><td><code>hdrireader</code></td><td>Readers of Radiance .hdr and OpenEXR files for the HDRI preview, which Qt cannot open.</td></tr>
@@ -655,7 +658,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <p>Licensed under the <a href="../LICENSE">PolyForm Noncommercial License 1.0.0</a>: free for personal, educational and any other noncommercial use. Studios and commercial use need a commercial license (testing in a studio is free, with no time limit); see <code>Informations/COMMERCIAL_LICENSE.txt</code>. Versions published before 30 September 2026 were released under GPL-3.0.</p>
 <p>Credits: the material downloads follow the requests of the open source <a href="https://pypi.org/project/materialxmaterials/">materialxmaterials</a> tool (Bernard Kwok, Apache 2.0), without using its code or its MaterialX dependency. The materials themselves come from <a href="https://matlib.gpuopen.com">AMD GPUOpen</a>, <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com/textures">Poly Haven</a>, under their own terms.</p>
 
-<footer>Karma Builder 1.0.0 &middot; Author: BSM</footer>
+<footer>Karma Builder 1.7.2 &middot; Author: BSM</footer>
 </main>
 </div>
 </body>
