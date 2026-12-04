@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Lighting tab of the Karma Builder dialog, with the HDRI and physical sky controls.
 
 # Houdini : 21 and 22

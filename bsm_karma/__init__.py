@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Entry point of the bsm_karma package: reloads its submodules and exposes the main function and the build information.
 
 # Houdini : 21 and 22

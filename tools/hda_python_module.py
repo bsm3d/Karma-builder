@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : PythonModule of the HDA: serves the modules stored in the asset as a package, through hou.phm() on the node.
 
 # Houdini : 21 and 22

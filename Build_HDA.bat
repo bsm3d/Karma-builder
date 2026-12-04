@@ -1,7 +1,7 @@
 @echo off
 REM BSM Karma Builder
 REM © Benoit Saint-Moulin - 2026
-REM Version du fichier : 1.7.1
+REM Version du fichier : 1.7.2
 REM Fonction du fichier : Batch script that rebuilds bsm_karma_builder.hda from the sources with hython, using the newest Houdini found or a given folder.
 
 rem Rebuilds bsm_karma_builder.hda from the sources with hython.

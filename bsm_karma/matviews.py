@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Thumbnail, list and category views of the material catalog, with drag payloads for dropping onto the viewport.
 
 # Houdini : 21 and 22 (PySide6 only, no hou calls)
@@ -11,18 +11,62 @@ from .debuglog import _debug
 from .widgets import _asset_mime_type, _drop_event_pos
 
 VIEW_MODES = ("Thumbnails", "List", "Categories")
+# roles of a row in Houdini's asset models, relevés sur H22.0.466
+ASSET_ID_ROLE = int(QtCore.Qt.UserRole) + 10
+ASSET_PARENT_ROLE = int(QtCore.Qt.UserRole) + 11
+ASSET_TYPE_ROLE = int(QtCore.Qt.UserRole) + 12
 
 # ------------------------------------------------------------
-def find_gallery_view(gallery):
+# bug trouvé et fixé: the first item view of the gallery is its filter list (Starred, Blue...). The materials are in the
+# others: grid, tree and split layouts each have their own view, all kept alive when the layout changes
+def find_gallery_views(gallery):
     if gallery is None:
-        return None
+        return []
     views = gallery.findChildren(QtWidgets.QAbstractItemView)
     if isinstance(gallery, QtWidgets.QAbstractItemView):
         views.insert(0, gallery)
-    for view in views:
-        if view.model() is not None:
-            return view
-    return None
+    return [view for view in views if not isinstance(view, QtWidgets.QHeaderView) and view.model() is not None
+            and "FilteringWidget" not in view.model().metaObject().className()]
+
+# ------------------------------------------------------------
+# every material of the catalog, whatever the layout and the search bar of the thumbnails show
+def gallery_model(gallery, views):
+    getter = getattr(gallery, "getLocalModel", None)
+    model = getter() if getter is not None else None
+    if model is None and views:
+        model = views[0].model()
+    return model
+
+# --------------------------------------------------
+def _is_asset_folder(index):
+    return index.data(ASSET_TYPE_ROLE) == "folder"
+
+# ------------------------------------------------------------
+# id -> (name, parent id): the list of materials is flat, its rows only name their folder by id
+def gallery_folders(gallery):
+    getter = getattr(gallery, "folderTreeModel", None)
+    model = getter() if getter is not None else None
+    folders = {}
+
+    def visit(parent, depth):
+        for row in range(model.rowCount(parent)):
+            index = model.index(row, 0, parent)
+            if _is_asset_folder(index):
+                folders[str(index.data(ASSET_ID_ROLE))] = (str(index.data(QtCore.Qt.DisplayRole) or ""), str(index.data(ASSET_PARENT_ROLE) or ""))
+                if depth < MATERIAL_VIEW_DEPTH:
+                    visit(index, depth + 1)
+
+    if model is not None:
+        visit(QtCore.QModelIndex(), 0)
+    return folders
+
+# --------------------------------------------------
+def folder_trail(folders, key):
+    trail = []
+    while key in folders and len(trail) < MATERIAL_VIEW_DEPTH:
+        name, key = folders[key]
+        trail.insert(0, name)
+    return trail
 
 # ------------------------------------------------------------
 def payload_from_indexes(model, indexes):
@@ -43,7 +87,8 @@ def selected_payload(view):
         return ""
     rows = {}
     for index in view.selectionModel().selectedIndexes():
-        rows.setdefault((index.parent(), index.row()), index.sibling(index.row(), 0))
+        if not _is_asset_folder(index):
+            rows.setdefault((index.parent(), index.row()), index.sibling(index.row(), 0))
     return payload_from_indexes(view.model(), list(rows.values()))
 
 # ------------------------------------------------------------
@@ -71,7 +116,10 @@ def describe_model(model):
             index = model.index(0, 0)
             roles = {}
             for role in list(range(0, 12)) + list(range(int(QtCore.Qt.UserRole), int(QtCore.Qt.UserRole) + 24)):
-                value = index.data(role)
+                try:
+                    value = index.data(role)
+                except (TypeError, RuntimeError):
+                    continue
                 if value not in (None, "", 0):
                     roles[role] = str(value)[:60]
             parts.append("row 0 roles {}".format(roles))
@@ -82,7 +130,7 @@ def describe_model(model):
 # ------------------------------------------------------------
 # Leaves of the gallery model with the folder names above them. Only rows already loaded are read: asking a
 # lazy model for more could start a download.
-def walk_model(model, limit=MATERIAL_VIEW_LIMIT):
+def walk_model(model, folders=None, limit=MATERIAL_VIEW_LIMIT):
     found = []
 
     def visit(parent, trail):
@@ -95,8 +143,9 @@ def walk_model(model, limit=MATERIAL_VIEW_LIMIT):
             if len(trail) < MATERIAL_VIEW_DEPTH and _is_folder(model, index):
                 # a folder; one that is not loaded yet shows nothing here, opening it in Thumbnails loads it
                 visit(index, trail + [text])
-            else:
-                found.append((text, list(trail), QtCore.QPersistentModelIndex(index)))
+            elif not _is_asset_folder(index):
+                where = list(trail) or folder_trail(folders or {}, str(index.data(ASSET_PARENT_ROLE) or ""))
+                found.append((text, where, QtCore.QPersistentModelIndex(index)))
 
     visit(QtCore.QModelIndex(), [])
     return found
@@ -199,7 +248,7 @@ class MaterialBrowser(QtWidgets.QWidget):
     def __init__(self, gallery, parent=None):
         super().__init__(parent)
         self._gallery = gallery
-        self._gallery_view = find_gallery_view(gallery)
+        self._gallery_views = find_gallery_views(gallery)
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
@@ -224,9 +273,8 @@ class MaterialBrowser(QtWidgets.QWidget):
         layout.addWidget(self.stack, 1)
 
         self._events = _ViewEvents(self)
-        for view in (self._gallery_view, self.list_view, self.tree_view):
-            if view is not None:
-                view.viewport().installEventFilter(self._events)
+        for view in self._gallery_views + [self.list_view, self.tree_view]:
+            view.viewport().installEventFilter(self._events)
 
         self._refill = QtCore.QTimer(self)
         self._refill.setSingleShot(True)
@@ -235,12 +283,12 @@ class MaterialBrowser(QtWidgets.QWidget):
         self._bound_model = None
         self.rebind_model()
         if self._bound_model is None:
-            _debug("material browser: no item view found inside the gallery, only thumbnails are available")
+            _debug("material browser: no material view found inside the gallery, only thumbnails are available")
             self.combo_view.setEnabled(False)
 
     # ------------------------------------------------------------
     def rebind_model(self):
-        model = self._gallery_view.model() if self._gallery_view is not None else None
+        model = gallery_model(self._gallery, self._gallery_views)
         if model is self._bound_model:
             return
         if self._bound_model is not None:
@@ -274,11 +322,11 @@ class MaterialBrowser(QtWidgets.QWidget):
 
     # --------------------------------------------------
     def _fill_text_views(self):
-        model = self._gallery_view.model() if self._gallery_view is not None else None
+        model = gallery_model(self._gallery, self._gallery_views)
         if model is None:
             return
         try:
-            rows = walk_model(model)
+            rows = walk_model(model, gallery_folders(self._gallery))
         except (TypeError, AttributeError, RuntimeError) as exc:
             _debug("material browser: the catalog model cannot be listed ({}: {})".format(type(exc).__name__, exc), "WARN")
             rows = []
@@ -293,19 +341,23 @@ class MaterialBrowser(QtWidgets.QWidget):
         self._fill_text_views()
 
     # ------------------------------------------------------------
-    def current_view(self):
-        return (self._gallery_view, self.list_view, self.tree_view)[self.stack.currentIndex()]
+    # the split layout of the thumbnails shows two views at once: the folders and the materials
+    def shown_views(self):
+        if self.stack.currentIndex() == 0:
+            return [view for view in self._gallery_views if view.isVisibleTo(self._gallery)]
+        return [(self.list_view, self.tree_view)[self.stack.currentIndex() - 1]]
 
     # ------------------------------------------------------------
     def current_payload(self):
-        view = self.current_view()
-        if isinstance(view, _ModelItemsMixin):
-            return view.selected_payload()
-        return selected_payload(view)
+        for view in self.shown_views():
+            payload = view.selected_payload() if isinstance(view, _ModelItemsMixin) else selected_payload(view)
+            if payload:
+                return payload
+        return ""
 
     # ------------------------------------------------------------
     def _select_under(self, view, pos):
-        if isinstance(view, QtWidgets.QTreeWidget):
+        if isinstance(view, MaterialCategoryTree):
             item = view.itemAt(pos)
             if item is None or _item_persistent(item) is None:
                 return False
@@ -313,7 +365,7 @@ class MaterialBrowser(QtWidgets.QWidget):
                 view.clearSelection()
                 item.setSelected(True)
             return True
-        if isinstance(view, QtWidgets.QListWidget):
+        if isinstance(view, MaterialListWidget):
             item = view.itemAt(pos)
             if item is None:
                 return False
@@ -322,7 +374,7 @@ class MaterialBrowser(QtWidgets.QWidget):
                 item.setSelected(True)
             return True
         index = view.indexAt(pos)
-        if not index.isValid():
+        if not index.isValid() or _is_asset_folder(index):
             return False
         if not view.selectionModel().isSelected(index):
             view.selectionModel().select(index, QtCore.QItemSelectionModel.ClearAndSelect)
@@ -350,8 +402,8 @@ class _ViewEvents(QtCore.QObject):
                 self._browser.dragStarted.emit()
             return False
         if kind == QtCore.QEvent.ContextMenu:
-            view = self._browser.current_view()
-            if view is None or obj is not view.viewport():
+            view = next((view for view in self._browser.shown_views() if view.viewport() == obj), None)
+            if view is None:
                 return False
             if self._browser._select_under(view, _drop_event_pos(event)):
                 self._browser.contextRequested.emit(event.globalPos())

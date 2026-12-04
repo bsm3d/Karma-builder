@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Material Linker rules and references in the stage, and the material edit nodes wired into the render chain.
 
 # Houdini : 21 and 22

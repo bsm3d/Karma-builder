@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Composes the sky plate under the picture after the render, in a Copernicus network (Houdini 22 only).
 
 # Houdini : 22

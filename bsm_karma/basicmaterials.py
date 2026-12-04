@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Lists the MaterialX standard surface inputs and the tool's own basic materials, and writes the .mtlx files for them.
 
 # Houdini : 21 and 22

@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Karma viewport, renderer and camera lock helpers for the Solaris viewport.
 
 # Houdini : 21 and 22

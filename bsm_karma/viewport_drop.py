@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.1
+# Version du fichier : 1.7.2
 # Fonction du fichier : Drop of a catalog material onto a prim of the Solaris viewport, applied when the material is dropped there.
 
 # Houdini : 21 and 22
