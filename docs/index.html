@@ -72,7 +72,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <div class="layout">
 <nav aria-label="Table of contents">
   <div class="brand">Karma Builder</div>
-  <div class="ver">Version 1.7.3 &middot; Houdini 21 / 22</div>
+  <div class="ver">Version 1.7.4 &middot; Houdini 22</div>
   <ol>
     <li><a href="#overview">Overview</a></li>
     <li><a href="#install">Installation</a>
@@ -114,7 +114,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 
 <h3>Requirements</h3>
 <ul>
-  <li>SideFX Houdini 21 or 22, with Solaris (LOPs) and Karma.</li>
+  <li>SideFX Houdini 22, with Solaris (LOPs) and Karma.</li>
   <li>Houdini 22 parameter names are the reference. Older names are tried as fallbacks, and the <a href="#tab-log">Log</a> lists any parameter that your version does not have.</li>
   <li>Nothing else to install: the interface, the 2D clouds and the material downloads only use what ships with Houdini (Qt, <code>numpy</code>, <code>requests</code>).</li>
 </ul>
@@ -127,7 +127,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   <li>Double-click <strong>Install.bat</strong>. If Windows shows &ldquo;Windows protected your PC&rdquo;, choose <em>More info</em>, then <em>Run anyway</em>.</li>
   <li>Restart Houdini. Use the menu <strong>BSM &rarr; Karma Builder</strong>. The shelf <strong>Karma Builder</strong> is available from the <strong>+</strong> next to the shelf tabs.</li>
 </ol>
-<p>Install.bat writes one small file, <code>packages/bsm_karma.json</code>, in the preferences folder of each Houdini 21 or 22 it finds. The file points Houdini at the folder, nothing is copied, so updating is just updating the folder. If you move the folder, run Install.bat again. <strong>Uninstall.bat</strong> removes the file.</p>
+<p>Install.bat writes one small file, <code>packages/bsm_karma.json</code>, in the preferences folder of each Houdini 22 it finds. The file points Houdini at the folder, nothing is copied, so updating is just updating the folder. If you move the folder, run Install.bat again. <strong>Uninstall.bat</strong> removes the file.</p>
 
 <h3 id="install-package">Option B: package file (Linux, macOS)</h3>
 <p>Create <code>packages/bsm_karma.json</code> in the Houdini preferences folder with the folder of the repository as <code>path</code>, and a <code>PYTHONPATH</code> entry with method <code>prepend</code> and the same folder as value. The exact content is in the README.</p>
@@ -136,7 +136,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   <tr><th>Linux</th><td><code>~/houdini&lt;version&gt;/packages/</code></td></tr>
   <tr><th>macOS</th><td><code>~/Library/Preferences/houdini/&lt;version&gt;/packages/</code></td></tr>
 </table>
-<p>Replace <code>&lt;version&gt;</code> with your Houdini version, for example <code>21.0</code> or <code>22.0</code>.</p>
+<p>Replace <code>&lt;version&gt;</code> with your Houdini version, for example <code>22.0</code>.</p>
 
 <h3 id="install-hda">Option C: the HDA</h3>
 <ol>
@@ -498,7 +498,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
   <tr><td><code>[WARN]</code></td><td>Something could not be done. The build usually continues. Typical cause: a parameter or node type that does not exist in your Houdini version. A line <code>N setting(s) not applied</code> at the end of a build names every setting the tool could not set (<code>node.parameter</code>, with <code>a|b</code> when it tried several names).</td></tr>
   <tr><td><code>[ERROR]</code></td><td>The build or an action stopped, for example because a node of yours has the same name as a tool node. The traceback is in the <a href="#debug-log">debug log file</a>.</td></tr>
 </table>
-<p>Each build starts with a line giving the Houdini version. <strong>About</strong> shows the logo, the version of the tool (<code>Version : 1.7.3</code>, a number that goes up with each improvement), the credits and the license. <strong>Which build is running</strong> is told by an id of 8 characters computed from the source of every module, and where the code was loaded from (a folder, a copy in <code>scripts/python</code>, or the HDA): it is in the first lines of each session of the debug log, with one word that says where the code was loaded from (<code>folder</code>, <code>installed</code> or <code>HDA</code>). On the HDA node, the <strong>Build</strong> line under its parameters shows the build that was compiled into the asset. It changes with every edit of the code, and it is the same for the same code wherever it runs from. <code>python tools/build_id.py</code> prints the id of the repository (Python only, no Houdini): if it matches the debug log, Houdini runs that code.</p>
+<p>Each build starts with a line giving the Houdini version. <strong>About</strong> shows the logo, the version of the tool (<code>Version : 1.7.4</code>, a number that goes up with each improvement), the credits and the license. <strong>Which build is running</strong> is told by an id of 8 characters computed from the source of every module, and where the code was loaded from (a folder, a copy in <code>scripts/python</code>, or the HDA): it is in the first lines of each session of the debug log, with one word that says where the code was loaded from (<code>folder</code>, <code>installed</code> or <code>HDA</code>). On the HDA node, the <strong>Build</strong> line under its parameters shows the build that was compiled into the asset. It changes with every edit of the code, and it is the same for the same code wherever it runs from. <code>python tools/build_id.py</code> prints the id of the repository (Python only, no Houdini): if it matches the debug log, Houdini runs that code.</p>
 <figure><img src="screenshots/about.png" alt="The About tab" loading="lazy" width="600"></figure>
 <h4 id="debug-log">Debug log file</h4>
 <p>Below the Log, <strong>Write a debug log file</strong> (on by default) copies everything to a text file, <code>bsm_karma_debug.log</code>. It is more complete than the Log tab and is the file to send when something fails. It records:</p>
@@ -545,11 +545,11 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 </ol>
 <p>What the script does: it creates a subnet that passes its input through, adds an <em>Open Karma Builder</em> button, stores every module of the <code>bsm_karma</code> package (one section each), the presets, the loader module, the license and a help page as sections of the asset, takes the version from <code>SCRIPT_VERSION</code> in <code>bsm_karma/config.py</code>, and writes the file. If <code>icone_Bsm_Karma.png</code> exists at the root of the repository it becomes the node icon.</p>
 <p>The loader serves the embedded modules to Python's import system as the package <code>bsm_karma_hda</code>, so the relative imports of the tool work as on disk and nothing clashes with a <code>bsm_karma</code> package on the Python path. A new version of the asset replaces the code of the old one, and the old window is closed first.</p>
-<div class="callout"><strong>Which Houdini to build with</strong>The asset is built with the Houdini that runs <code>hython</code>. To use it in both Houdini 21 and 22, build it with the older one.</div>
+<div class="callout"><strong>Which Houdini to build with</strong>The asset is built with the Houdini that runs <code>hython</code>: use Houdini 22.</div>
 
 <h2 id="compat">Houdini versions</h2>
 <ul>
-  <li><strong>Supported:</strong> Houdini 21 and 22. Earlier versions are not supported; the Log warns when the major version is below 21. The tool has been tested on Houdini 22.0.466; Houdini 21 is still to be checked.</li>
+  <li><strong>Supported:</strong> Houdini 22. Earlier versions are not supported; the Log warns when the major version is below 22. The tool has been tested on Houdini 22.0.466.</li>
   <li><strong>Parameter names.</strong> Karma nodes do not always keep the same parameter names between releases. The tool uses the Houdini 22 names and tries older names when they are missing. A setting that no known name matches is skipped, and the Log says which one.</li>
   <li><strong>Qt.</strong> The interface goes through Houdini's <code>hutil.Qt</code>, so it runs on PySide2 or PySide6.</li>
   <li><strong>A node type that is missing</strong> (for example a cloud or fog node in a given version) makes that branch skip with a warning; the rest of the build goes on.</li>
@@ -658,7 +658,7 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
 <p>Licensed under the <a href="../LICENSE">PolyForm Noncommercial License 1.0.0</a>: free for personal, educational and any other noncommercial use. Studios and commercial use need a commercial license (testing in a studio is free, with no time limit); see <code>Informations/COMMERCIAL_LICENSE.txt</code>. Versions published before 30 September 2026 were released under GPL-3.0.</p>
 <p>Credits: the material downloads follow the requests of the open source <a href="https://pypi.org/project/materialxmaterials/">materialxmaterials</a> tool (Bernard Kwok, Apache 2.0), without using its code or its MaterialX dependency. The materials themselves come from <a href="https://matlib.gpuopen.com">AMD GPUOpen</a>, <a href="https://ambientcg.com">ambientCG</a> and <a href="https://polyhaven.com/textures">Poly Haven</a>, under their own terms.</p>
 
-<footer>Karma Builder 1.7.3 &middot; Author: BSM</footer>
+<footer>Karma Builder 1.7.4 &middot; Author: BSM</footer>
 </main>
 </div>
 </body>

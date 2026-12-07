@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : The Karma Builder dialog window: assembles the tabs, collects the settings and runs the build.
 
-# Houdini : 21 and 22
+# Houdini : 22
 
 import hou
 import json

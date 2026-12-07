@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Embedded PNG logo of the About tab, stored in the module so it travels with the HDA and the package.
 
-# Houdini : 21 and 22 (PySide6 only, no hou calls)
+# Houdini : 22 (PySide6 only, no hou calls)
 
 import base64
 

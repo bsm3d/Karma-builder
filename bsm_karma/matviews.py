@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Thumbnail, list and category views of the material catalog, with drag payloads for dropping onto the viewport.
 
-# Houdini : 21 and 22 (PySide6 only, no hou calls)
+# Houdini : 22 (PySide6 only, no hou calls)
 
 from hutil.Qt import QtWidgets, QtCore
 from .config import MATERIAL_VIEW_DEPTH, MATERIAL_VIEW_LIMIT

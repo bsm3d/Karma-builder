@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Helpers to create, mark and set Houdini nodes, including the tag that identifies the tool's own nodes for removal.
 
-# Houdini : 21 and 22
+# Houdini : 22
 
 import contextlib
 import hou

@@ -1,10 +1,10 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : PowerShell script that installs Karma Builder as a Houdini package, or removes it with the Uninstall switch.
 
 # Installs Karma Builder as a Houdini package, or removes it with -Uninstall. Run it through Install.bat / Uninstall.bat at the root.
-# Writes one small file, packages/bsm_karma.json, in the preferences folder of each Houdini 21+ found in Documents. Nothing is copied.
+# Writes one small file, packages/bsm_karma.json, in the preferences folder of each Houdini 22 or later found in Documents. Nothing is copied.
 # Revision : 16-10-2026 | Auteur : BSM
 param(
     [switch]$Uninstall,
@@ -40,7 +40,8 @@ $rootJson = $root -replace "\\", "/"
 
 
 # ------------------------------------------------------------
-# Houdini 21 or later preferences folders: houdini21.0, houdini22.0 ... in Documents.
+# Houdini 22 or later preferences folders: houdini22.0 ... in Documents. Uninstall also looks in houdini21.0, where an
+# older version of the tool could be installed.
 if ($PrefsDir) {
     if (-not (Test-Path -LiteralPath $PrefsDir -PathType Container)) {
         Say "The folder does not exist: $PrefsDir"
@@ -50,9 +51,9 @@ if ($PrefsDir) {
 } else {
     if (-not $Documents) { $Documents = [Environment]::GetFolderPath("MyDocuments") }
     $targets = @(Get-ChildItem -LiteralPath $Documents -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^houdini(\d+)\.(\d+)$' -and [int]$Matches[1] -ge 21 })
+        Where-Object { $_.Name -match '^houdini(\d+)\.(\d+)$' -and [int]$Matches[1] -ge $(if ($Uninstall) { 21 } else { 22 }) })
     if ($targets.Count -eq 0) {
-        Say "No Houdini 21 or 22 preferences folder found in $Documents."
+        Say "No Houdini 22 preferences folder found in $Documents."
         Say "Start Houdini once so that it creates its folder, then run this again."
         Say "If Houdini keeps its preferences elsewhere, run in PowerShell:"
         Say "  tools\install_windows.ps1 -PrefsDir 'C:\path\to\houdini22.0'"

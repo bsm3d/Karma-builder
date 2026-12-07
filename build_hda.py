@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Builds the Karma Builder HDA from the project files when run with hython, with an optional output path.
 
-# Houdini : 21 and 22 (run with hython)
+# Houdini : 22 (run with hython)
 # The asset is a LOP node passing its input through, carrying the tool as sections (one per module, presets, loader, license, icon). Rebuilt from the sources each time.
 # The package stays the single source of truth.
 
@@ -146,7 +146,7 @@ def build(output):
     ptg.append(shelf_button)
     ptg.append(hou.LabelParmTemplate("tool_version", "Version", column_labels=(version,)))
     ptg.append(hou.LabelParmTemplate("tool_build", "Build", column_labels=(code_id,)))
-    ptg.append(hou.LabelParmTemplate("requirements", "Requires", column_labels=("Houdini 21 or 22, Solaris and Karma",)))
+    ptg.append(hou.LabelParmTemplate("requirements", "Requires", column_labels=("Houdini 22, Solaris and Karma",)))
     definition.setParmTemplateGroup(ptg)
 
     for name, code in package_sources().items():

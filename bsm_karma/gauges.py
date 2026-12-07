@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Gauge fields and click-to-set sliders built on them, used across the Karma Builder interface with PySide6.
 
-# Houdini : 21 and 22 (PySide6 only, no hou calls)
+# Houdini : 22 (PySide6 only, no hou calls)
 
 from hutil.Qt import QtWidgets, QtCore, QtGui
 from .util import _clamp

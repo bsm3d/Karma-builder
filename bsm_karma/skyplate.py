@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Sky plate drawing stars, planets, the Milky Way, the moon and its halo for a camera, to be composed under the render.
 
-# Houdini : 21 and 22
+# Houdini : 22
 
 import math
 import os

@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : General purpose PBR material written as a MaterialX file, with texture slots for the maps of a surface.
 
-# Houdini : 21 and 22 (plain Python, also runs without Houdini)
+# Houdini : 22 (plain Python, also runs without Houdini)
 
 import base64
 import copy

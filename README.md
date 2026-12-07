@@ -33,7 +33,7 @@ This is still version 1, and I am working on version 2.
 
 ## Requirements
 
-Houdini 21 or 22, with Solaris and Karma. Parameter names follow Houdini 22, older names are tried as fallbacks and the log lists what a version does not have. Earlier versions are not supported.
+Houdini 22, with Solaris and Karma. Parameter names follow Houdini 22, older names are tried as fallbacks and the log lists what a version does not have. Earlier versions are not supported.
 
 ## Installation
 
@@ -43,7 +43,7 @@ You only need Houdini: no pip, no extra Python, nothing to paste. Use one of the
 
 1. Clone or download the repository and put the folder somewhere it will stay.
 2. Double-click `Install.bat`. If Windows says it protected your PC, click More info, then Run anyway. The file only starts `tools\install_windows.ps1`.
-3. It writes `packages\bsm_karma.json` in the preferences folder of each Houdini 21 and 22 it finds. This file points to the repository, nothing is copied.
+3. It writes `packages\bsm_karma.json` in the preferences folder of each Houdini 22 it finds. This file points to the repository, nothing is copied.
 4. Restart Houdini. Open the tool from the menu BSM > Karma Builder, or from the Karma Builder shelf (the + at the right of the shelf tabs).
 
 To update, replace the folder content and click the menu item again: the code is reloaded. If you move the folder, run `Install.bat` again. An older copy installed in `scripts/python` is renamed to `.old`.
@@ -80,7 +80,7 @@ One file that carries the whole tool.
    & "C:\Program Files\Side Effects Software\Houdini 22.0.466\bin\hython.exe" .\build_hda.py
    ```
 
-   On Linux and macOS, run `hython build_hda.py` after sourcing `houdini_setup`. Build again after each update. To use the asset in both 21 and 22, build it with 21.
+   On Linux and macOS, run `hython build_hda.py` after sourcing `houdini_setup`. Build again after each update.
 2. Copy `bsm_karma_builder.hda` into the `otls` folder of your preferences and restart Houdini, or use Assets > Install Asset Library. Install only one copy.
 3. In `/stage`, press Tab, type `karma builder` and press Open Karma Builder on the node. Create Shelf Button adds a shelf button if you want one.
 
@@ -127,7 +127,7 @@ If they differ, Houdini is running another copy. Run `Install.bat` again or rebu
 
 ## Troubleshooting
 
-* `ModuleNotFoundError: No module named 'bsm_karma'`: the folder Houdini looks into is wrong (21 and 22 have separate preferences), or the package is one level too deep. `print(hou.text.expandString("$HOUDINI_USER_PREF_DIR"))` shows the preferences folder.
+* `ModuleNotFoundError: No module named 'bsm_karma'`: the folder Houdini looks into is wrong (each Houdini version has its own preferences), or the package is one level too deep. `print(hou.text.expandString("$HOUDINI_USER_PREF_DIR"))` shows the preferences folder.
 * The window does not open: read the error in the Python Shell. A missing `presets.json` often means only the `.py` files were copied. Copy the whole folder.
 * The shelf is missing: use the + at the right of the shelf tabs, or restart Houdini.
 * The old version still runs: there are two copies, or an old HDA. Keep one, and rebuild the HDA after an update.

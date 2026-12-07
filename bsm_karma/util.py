@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Small helpers for maths, colours, paths and the temporary folder, shared by the other modules of the tool.
 
-# Houdini : 21 and 22
+# Houdini : 22
 
 import atexit
 import hou

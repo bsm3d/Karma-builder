@@ -1,9 +1,9 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.3
+# Version du fichier : 1.7.4
 # Fonction du fichier : Runs the build: cleanup of the old tool nodes, geometry merge, and setup_karma_environment that assembles the Karma network.
 
-# Houdini : 21 and 22
+# Houdini : 22
 
 import hou
 from .config import TOOL_STAGE_DELETE_ORDER
@@ -242,10 +242,9 @@ def setup_karma_environment(cfg, log_callback):
     live = bool(cfg.get("live"))
     ignored_reset()
     try:
-        if hou.applicationVersion()[0] < 21:
-            log_callback("[WARN] Written for Houdini 21 and 22: some Karma parameters may be missing in this version.")
-        elif hou.applicationVersion()[0] == 21:
-            log_callback("[INFO] Houdini 21 has not been tested with this version: read the [WARN] lines, a setting that is not applied is named there.")
+        if hou.applicationVersion()[0] < 22:
+            log_callback("[WARN] Karma Builder is made for Houdini 22: some Karma parameters may be missing in Houdini {}, the [WARN] lines name the settings not applied.".format(
+                hou.applicationVersionString()))
     except (hou.Error, TypeError, IndexError):
         pass
     skipped = []
