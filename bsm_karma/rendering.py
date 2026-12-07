@@ -1,13 +1,13 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Material library, AOVs, Karma settings and the render ROP node creation used by the build.
 
 # Houdini : 21 and 22
 
 import hou
 import re
-from .nodeutil import _get_or_create_node, _mark_tool_node, _menu_has_value, _note_ignored, _pset, _safe_connect, _set_first_existing_parm, _set_menu_token
+from .nodeutil import _get_or_create_node, _mark_tool_node, _menu_has_value, _note_ignored, _pset, _safe_connect, _same_tuple, _set_first_existing_parm, _set_menu_token
 from .util import _normalize_output_path_extension
 
 # --------------------------------------------------------
@@ -27,6 +27,7 @@ def _create_material_library(stage, prev, cfg, log_callback):
         if subnet is None:
             subnet = mat_lib.createNode("subnet", subnet_name)
             _mark_tool_node(subnet)
+        before = len(subnet.children()) if subnet.children() else -1
 
         shader = subnet.node(shader_name)
         if shader is None:
@@ -83,15 +84,17 @@ def _create_material_library(stage, prev, cfg, log_callback):
                 pass
 
             try:
-                if shader is not None:
+                if shader is not None and out.input(0) != shader:
                     out.setInput(0, shader)
             except hou.Error:
                 pass
 
-        try:
-            subnet.layoutChildren()
-        except hou.Error:
-            pass
+        # petite optimisation: moving the children of a material library cooks it again, only after a creation
+        if before != len(subnet.children()):
+            try:
+                subnet.layoutChildren()
+            except hou.Error:
+                pass
 
         return shader
 
@@ -208,7 +211,7 @@ def _create_render_settings(stage, cam_path, prev, cfg, log_callback):
         _pset(ks, "resolutionmode", "manual", log_callback, quiet=True)
         _pset(ks, "resMenu", "specific", log_callback, quiet=True)
     res_parm = ks.parmTuple("resolution")
-    if res_parm is not None:
+    if res_parm is not None and not _same_tuple(res_parm, (cfg["res_x"], cfg["res_y"])):
         for p in res_parm:
             if p.isLocked(): p.lock(False)
             p.deleteAllKeyframes()

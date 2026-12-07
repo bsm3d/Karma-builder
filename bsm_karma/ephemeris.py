@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Low precision ephemeris giving where the sun, the moon, the planets and the stars are for a date, a time and a place.
 
 # Houdini : 21 and 22

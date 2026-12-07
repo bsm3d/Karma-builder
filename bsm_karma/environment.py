@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Creates the camera, lights, sky, fog, clouds and moon in the Solaris stage for the Karma build.
 
 # Houdini : 21 and 22
@@ -12,7 +12,7 @@ from .clouds2d import CLOUD_CARD_NAME, CLOUD_TEXTURE_SIZE, CLOUD_UV_VEX, cloud_c
 from .config import ATMOSPHERE_FAR_CLIP, CAMERA_CREATE_LABEL, CLOUD2D_BRIGHTNESS, CLOUD2D_RADIUS, CLOUD_LAYER_MATERIAL, CLOUD_LAYER_NAME, CLOUD_LAYER_PRIM, MOON_DISTANCE, MOON_MATERIALS, MOON_PRIM, DEFAULT_CLOUD_MATERIAL_PATH, GENERATED_CAMERA_NAME, QUICK_CLOUD_NAME, USD_CAMERA_PREFIX
 from .moon import HALO_SCALE, HALO_VEX, MOON_COLOR, MOON_LIGHT_BASE, MOON_VEX, moon_file, moon_state
 from .nightsky import NIGHT_MATS, NIGHT_PRIM, NIGHT_RADIUS, NIGHT_STARS_PRIM, NIGHT_UV_VEX, milky_way_texture_path, night_card_file, night_rotation, star_points_file
-from .nodeutil import _get_or_create_node, _is_tool_node_candidate, _mark_tool_node, _pset, _remove_tool_node, _safe_connect, _set_first_existing_parm, _set_first_existing_parm_tuple, _set_light_color, _set_usd_input
+from .nodeutil import _get_or_create_node, _is_tool_node_candidate, _mark_tool_node, _pset, _remove_tool_node, _safe_connect, _set_first_existing_parm, _set_first_existing_parm_tuple, _set_inputs, _set_light_color, _set_usd_input
 from .util import _sky_data_file, _apply_saturation, _apply_tint, _kelvin_to_rgb
 
 # ------------------------------------------------------------
@@ -751,6 +751,5 @@ def _create_environment_merge(stage, env_base, fog=None, cloud=None, moon=None, 
     if cloud: inputs.append(cloud)
     if moon: inputs.append(moon)
     if stars: inputs.append(stars)
-    for i in range(len(merge.inputs())): merge.setInput(i, None)
-    for i, node in enumerate(inputs): merge.setInput(i, node)
+    _set_inputs(merge, inputs)
     return merge

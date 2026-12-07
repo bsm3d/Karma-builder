@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Viewport snapshots in A and B slots, to compare two looks and save them.
 
 # Houdini : 21 and 22

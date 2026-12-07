@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Runs the build: cleanup of the old tool nodes, geometry merge, and setup_karma_environment that assembles the Karma network.
 
 # Houdini : 21 and 22
@@ -14,7 +14,7 @@ from .skycomp import prepare_config
 from .moon import moon_state
 from .linker import _material_edit_node, _material_linker_node
 from .nodeutil import (ignored_report, ignored_reset, _get_or_create_node, _get_or_create_stage, _is_tool_node_candidate, _layout_tool_nodes, _paused_cooking,
-                       _remove_tool_node, _safe_connect)
+                       _remove_tool_node, _safe_connect, _set_inputs)
 from .rendering import _create_aov_chain, _create_material_library, _create_render_rop, _create_render_settings
 
 # ----------------------------------------------------------
@@ -115,10 +115,7 @@ def _merge_geometry_source(stage, env_tip, cfg, log_callback, removals=None):
 
     merge = _get_or_create_node(stage, "merge", "geo_merge")
     try:
-        for i in range(len(merge.inputs())):
-            merge.setInput(i, None)
-        merge.setInput(0, env_tip)
-        merge.setInput(1, geo_node)
+        _set_inputs(merge, [env_tip, geo_node])
     except hou.OperationFailed as exc:
         log_callback("[WARN] Could not merge geometry source {}: {}".format(geo_path, exc))
         return env_tip

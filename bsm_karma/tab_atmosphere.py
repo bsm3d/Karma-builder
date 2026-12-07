@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Atmosphere tab of the Karma Builder dialog, with the fog and cloud controls.
 
 # Houdini : 21 and 22

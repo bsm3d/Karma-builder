@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Export tab of the Karma Builder dialog, with the output settings, the render buttons and the viewport tools.
 
 # Houdini : 21 and 22

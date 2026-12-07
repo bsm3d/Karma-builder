@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Log and About tabs of the Karma Builder dialog, with the controls of the debug log file.
 
 # Houdini : 21 and 22 (PySide6 only, no hou calls)

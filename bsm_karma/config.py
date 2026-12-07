@@ -1,13 +1,13 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Constants shared by the whole Karma Builder tool: script version, HDRI and sky data names, and the node type maps.
 
 # Houdini : 21 and 22 (plain Python, also runs without Houdini)
 
 import re
 
-SCRIPT_VERSION = "1.7.2"
+SCRIPT_VERSION = "1.7.3"
 
 # the HDRI pictures that travel with the tool (datas/ next to the package, a section of each in the HDA)
 DATAS_HDRIS = ("DaySkyHDRI071B_4K_HDR.exr",)

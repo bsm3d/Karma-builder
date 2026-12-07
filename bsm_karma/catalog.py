@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Material catalog checks: reachability of the AMD library, trust of catalog drops, and the stage prims that receive a material.
 
 # Houdini : 21 and 22
@@ -26,6 +26,21 @@ def _amd_library_reachable(timeout=6.0):
         return True, ""
     except requests.RequestException as exc:
         return False, str(exc).splitlines()[0][:140]
+
+# ------------------------------------------------------------
+# petite optimisation: building an AMD source downloads the whole list of the library (Houdini's code, no timeout), and
+# every dropped material built its own. The source connected in the Materials tab is kept and serves the drops.
+_SOURCES = {}
+
+def _source_key(identifier, args):
+    return str(identifier), os.path.normcase(os.path.realpath(hou.text.expandString(str(args))))
+
+def _remember_source(identifier, args, source):
+    _SOURCES.clear()   # only the last connected one, it is the folder of the tab
+    _SOURCES[_source_key(identifier, args)] = source
+
+def _forget_sources():
+    _SOURCES.clear()
 
 # ------------------------------------------------------------
 # Reason a payload's source must not be built, or "". An AMD source with a payload-supplied folder would
@@ -90,7 +105,9 @@ def _parse_catalog_drop(json_text, amd_folder=None, source_factory=None):
             failures.append("{}: {}".format(label, problem))
             continue
         try:
-            source_obj = factory(source[0], source[1])
+            source_obj = _SOURCES.get(_source_key(source[0], source[1])) if source[0] == AMD_SOURCE_ID else None
+            if source_obj is None:
+                source_obj = factory(source[0], source[1])
             if source[0] == AMD_SOURCE_ID:
                 # The remote metadata decides where the package is written: it must stay in the download folder.
                 target = source_obj.filePath(ident)

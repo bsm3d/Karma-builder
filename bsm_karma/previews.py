@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Sun compass, sun altitude and atmosphere drawings for the Lighting tab, drawn as Qt widgets.
 
 # Houdini : 21 and 22 (PySide6 only, no hou calls)

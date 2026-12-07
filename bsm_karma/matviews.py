@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Thumbnail, list and category views of the material catalog, with drag payloads for dropping onto the viewport.
 
 # Houdini : 21 and 22 (PySide6 only, no hou calls)
@@ -94,11 +94,17 @@ def selected_payload(view):
 # ------------------------------------------------------------
 # Houdini's gallery model is a QAbstractListModel: PySide refuses hasChildren, parent and columnCount on it ("is a
 # private method"). The same call through QAbstractItemModel goes to the C++ object and is allowed.
+# petite optimisation: the refusal is remembered per class, an exception for each row cost 35 ms on 20000 rows
+_PRIVATE_CALLS = set()
+
 def _model_call(model, name, *args):
-    try:
-        return getattr(model, name)(*args)
-    except TypeError:
-        return getattr(QtCore.QAbstractItemModel, name)(model, *args)
+    key = (type(model), name)
+    if key not in _PRIVATE_CALLS:
+        try:
+            return getattr(model, name)(*args)
+        except TypeError:
+            _PRIVATE_CALLS.add(key)
+    return getattr(QtCore.QAbstractItemModel, name)(model, *args)
 
 # ------------------------------------------------------------
 def _is_folder(model, index):
@@ -281,6 +287,7 @@ class MaterialBrowser(QtWidgets.QWidget):
         self._refill.setInterval(300)
         self._refill.timeout.connect(self._fill_text_views)
         self._bound_model = None
+        self._filled = {}   # view index -> (model, materials) it shows
         self.rebind_model()
         if self._bound_model is None:
             _debug("material browser: no material view found inside the gallery, only thumbnails are available")
@@ -297,12 +304,23 @@ class MaterialBrowser(QtWidgets.QWidget):
                     signal.disconnect(self._refill_later)
                 except (RuntimeError, TypeError):
                     pass   # the old model is already gone
+            try:
+                self._bound_model.modelReset.disconnect(self._on_model_reset)
+            except (RuntimeError, TypeError):
+                pass
         self._bound_model = model
+        self._filled.clear()
         if model is not None:
             _debug(describe_model(model))
+            model.modelReset.connect(self._on_model_reset)
             for signal in self._model_signals(model):
                 signal.connect(self._refill_later)
             self._refill_later()
+
+    # ------------------------------------------------------------
+    # ATTENTION -> a reset makes every kept index invalid, even when the names are the same: build the lists again
+    def _on_model_reset(self, *_):
+        self._filled.clear()
 
     # ------------------------------------------------------------
     @staticmethod
@@ -330,10 +348,18 @@ class MaterialBrowser(QtWidgets.QWidget):
         except (TypeError, AttributeError, RuntimeError) as exc:
             _debug("material browser: the catalog model cannot be listed ({}: {})".format(type(exc).__name__, exc), "WARN")
             rows = []
-        if self.stack.currentIndex() == 1:
+        # bug trouvé et fixé: a big catalog (AMD) arrives in waves and each wave rebuilt the whole list, up to a second
+        # at 20000 rows. Same model, same materials, no reset since: the list already shows them.
+        index = self.stack.currentIndex()
+        shown = (id(model), tuple((text, tuple(trail)) for text, trail, _ in rows))
+        if index in (1, 2) and self._filled.get(index) == shown:
+            return
+        if index == 1:
             self.list_view.fill(model, rows)
-        elif self.stack.currentIndex() == 2:
+        elif index == 2:
             self.tree_view.fill(model, rows)
+        if index in (1, 2):
+            self._filled[index] = shown
 
     # ------------------------------------------------------------
     def refresh(self):

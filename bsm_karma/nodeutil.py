@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Helpers to create, mark and set Houdini nodes, including the tag that identifies the tool's own nodes for removal.
 
 # Houdini : 21 and 22
@@ -37,9 +37,42 @@ def ignored_report(log_callback, live=False):
         log_callback("[WARN] {} setting(s) not applied, parameter missing or value refused in this Houdini version: {}".format(len(_ignored), text))
     _last_ignored_report[0] = text
 
+# ------------------------------------------------------------
+# bug trouvé et fixé: Houdini marks a node changed even when a parm gets its own value back, so every Live Update
+# cooked the whole chain again and restarted Karma. A parm that already holds the value is left alone. Locked,
+# animated or odd parms are always written, as before.
+def _same_value(p, value):
+    try:
+        if p.isLocked() or p.keyframes():
+            return False
+        kind = p.parmTemplate().type()
+        if isinstance(value, str):
+            if kind == hou.parmTemplateType.String:
+                return p.unexpandedString() == value
+            if kind == hou.parmTemplateType.Menu:
+                return p.evalAsString() == value
+            return False
+        if isinstance(value, (bool, int, float)) and kind in (hou.parmTemplateType.Int, hou.parmTemplateType.Float,
+                                                              hou.parmTemplateType.Toggle, hou.parmTemplateType.Menu):
+            return p.eval() == value
+    except (hou.Error, TypeError, AttributeError):
+        pass
+    return False
+
+def _same_tuple(pt, values):
+    try:
+        values = tuple(values)
+        if len(pt) != len(values) or any(p.isLocked() or p.keyframes() for p in pt):
+            return False
+        return all(isinstance(v, (int, float)) for v in values) and tuple(pt.eval()) == values
+    except (hou.Error, TypeError, AttributeError):
+        return False
+
 def _pset(node, name, value, log_callback, quiet=False, note=True):
     p = node.parm(name)
     if p is not None:
+        if _same_value(p, value):
+            return True
         try:
             if p.isLocked(): p.lock(False)
             try:
@@ -150,6 +183,8 @@ def _set_light_color(node, rgb):
         pt = node.parmTuple(parm_name)
         if pt is None or len(pt) != 3:
             continue
+        if _same_tuple(pt, rgb):
+            return True
         try:
             for p in pt:
                 if p.isLocked():
@@ -162,6 +197,8 @@ def _set_light_color(node, rgb):
     for pt in node.parmTuples():
         pname = pt.name().lower()
         if len(pt) == 3 and "color" in pname and ("input" in pname or "light" in pname):
+            if _same_tuple(pt, rgb):
+                return True
             try:
                 for p in pt:
                     if p.isLocked():
@@ -188,6 +225,8 @@ def _set_first_existing_parm_tuple(node, parm_names, values, log_callback):
         pt = node.parmTuple(parm_name)
         if pt is None or len(pt) != len(values):
             continue
+        if _same_tuple(pt, values):
+            return True
         try:
             for p in pt:
                 if p.isLocked():
@@ -198,6 +237,14 @@ def _set_first_existing_parm_tuple(node, parm_names, values, log_callback):
             continue
     _note_ignored(node, "|".join(parm_names))
     return False
+
+# ------------------------------------------------------------
+# A merge unplugged then plugged back the same way cooks again: rewire only when the inputs differ.
+def _set_inputs(merge, nodes):
+    if list(merge.inputs()) == list(nodes):
+        return
+    for i in range(len(merge.inputs())): merge.setInput(i, None)
+    for i, node in enumerate(nodes): merge.setInput(i, node)
 
 # --------------------------------------------------
 # ATTENTION -> le suffixe de xn__inputs<token>_<hash> change d'une version à l'autre,

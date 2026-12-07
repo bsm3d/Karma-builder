@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.2
+# Version du fichier : 1.7.3
 # Fonction du fichier : Materials tab of the Karma Builder dialog, with the material catalog, the geometry source and the assignments.
 
 # Houdini : 21 and 22
@@ -8,10 +8,11 @@
 import hou
 import os
 import tempfile
+import threading
 from hutil.Qt import QtWidgets, QtCore
 from .util import _expand_plain_path
-from .catalog import _amd_library_reachable, _bound_material_name, _list_materials_in_file, _material_catalog_file, _parse_catalog_drop, _stage_target_prims
-from .config import _PRIM_PATH_RE, MATERIAL_EDIT_PATH_PARM, STAGE_TARGET_LIMIT
+from .catalog import _amd_library_reachable, _bound_material_name, _list_materials_in_file, _material_catalog_file, _parse_catalog_drop, _remember_source, _stage_target_prims
+from .config import _PRIM_PATH_RE, AMD_SOURCE_ID, MATERIAL_EDIT_PATH_PARM, STAGE_TARGET_LIMIT
 from .debuglog import _debug, _guarded_slot
 from .linker import (_adopt_loose_geometry, _loose_geometry, _get_or_create_material_edit, _get_or_create_material_linker, _insert_material_edit_in_chain, _insert_material_linker_in_chain,
                      _linker_add_reference, _linker_assign, _linker_unassign, _material_edit_load, _material_edit_node, _material_linker_node)
@@ -223,7 +224,7 @@ class MaterialsTab:
 
     # ------------------------------------------------------------
     @_guarded_slot
-    def on_connect_material_library(self):
+    def on_connect_material_library(self, amd_checked=None):
         source = self.combo_mat_source.currentText()
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
         try:
@@ -235,12 +236,11 @@ class MaterialsTab:
                 os.makedirs(folder, exist_ok=True)
                 # building the source fetches the list with requests (no timeout, inside Houdini):
                 # check reachability first so an offline machine does not freeze the UI
-                reachable, reason = _amd_library_reachable()
-                if not reachable:
-                    self._set_material_status("AMD MaterialX Library unreachable: {}".format(reason))
-                    self.log_message("[WARN] AMD MaterialX Library unreachable: {}".format(reason))
+                if amd_checked != folder:
+                    self._check_amd_library(folder)
                     return
-                data_source = hou.AssetGalleryDataSource("AMD MaterialX Library", folder)
+                data_source = hou.AssetGalleryDataSource(AMD_SOURCE_ID, folder)
+                _remember_source(AMD_SOURCE_ID, folder, data_source)
                 hint = "AMD MaterialX Library. Materials download to {} when first used.".format(folder)
             elif source == self.MATERIAL_SOURCES[1]:
                 catalog = hou.text.expandString("$HH/materialCatalog.db")
@@ -270,6 +270,43 @@ class MaterialsTab:
             self.log_message("[WARN] Material catalog connection failed ({}): {}".format(source, exc))
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
+
+    # ------------------------------------------------------------
+    # bug trouvé et fixé: the reachability test waited up to 6 s with the window frozen (offline machine, slow DNS). It
+    # runs in a thread now; the hou calls stay on the main thread and come when the answer is there.
+    def _check_amd_library(self, folder):
+        if getattr(self, "_amd_check", None) is not None:
+            return   # a check is already running
+        answer = {}
+        worker = threading.Thread(target=lambda: answer.update(result=_amd_library_reachable()), daemon=True)
+        timer = QtCore.QTimer(self)
+        timer.setInterval(50)
+        self._amd_check = timer
+        self.btn_mat_connect.setEnabled(False)
+        self._set_material_status("Checking the AMD MaterialX Library...")
+
+        @_guarded_slot
+        def done(dialog):
+            if worker.is_alive():
+                return
+            dialog._stop_amd_check()
+            reachable, reason = answer.get("result", (False, "no answer"))
+            if not reachable:
+                dialog._set_material_status("AMD MaterialX Library unreachable: {}".format(reason))
+                dialog.log_message("[WARN] AMD MaterialX Library unreachable: {}".format(reason))
+            elif dialog.combo_mat_source.currentText() == dialog.MATERIAL_SOURCES[0]:
+                dialog.on_connect_material_library(folder)
+        timer.timeout.connect(lambda: done(self))
+        worker.start()
+        timer.start()
+
+    # ------------------------------------------------------------
+    def _stop_amd_check(self):
+        timer, self._amd_check = getattr(self, "_amd_check", None), None
+        if timer is not None:
+            timer.stop()
+            timer.deleteLater()
+        self.btn_mat_connect.setEnabled(self.mat_gallery is not None)
 
     # ------------------------------------------------------------
     def _material_file_source(self, path):
