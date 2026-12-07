@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Materials tab of the Karma Builder dialog, with the material catalog, the geometry source and the assignments.
 
 # Houdini : 22

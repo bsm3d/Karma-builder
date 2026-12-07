@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Downloaded material files dragged onto prims: drag payload, file checks and thumbnails for local MaterialX and USD files.
 
 # Houdini : 22 (PySide6 only, no hou calls)

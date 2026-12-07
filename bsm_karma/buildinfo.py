@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Computes the build id as a short hash of the package sources and reports which build is running and where it was loaded from.
 
 # Houdini : 22 (plain Python, also runs without Houdini)

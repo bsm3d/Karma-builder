@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : PowerShell script that installs Karma Builder as a Houdini package, or removes it with the Uninstall switch.
 
 # Installs Karma Builder as a Houdini package, or removes it with -Uninstall. Run it through Install.bat / Uninstall.bat at the root.

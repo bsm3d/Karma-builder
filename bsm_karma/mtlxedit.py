@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Reads and changes MaterialX .mtlx files for the material editor, writing settings variants and reading embedded settings.
 
 # Houdini : 22 (plain Python, also runs without Houdini)

@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Passes tab of the Karma Builder dialog, with the AOV settings.
 
 # Houdini : 22 (PySide6 only, no hou calls)

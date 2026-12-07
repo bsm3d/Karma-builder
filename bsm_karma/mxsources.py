@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Downloads MaterialX materials from ambientCG and Poly Haven with no extra install, checking the server replies and unzipping them.
 
 # Houdini : 22 (plain Python, also runs without Houdini)

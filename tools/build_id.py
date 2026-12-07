@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Prints the build id of the bsm_karma folder of this repository, to compare with what the tool shows.
 
 # Houdini : 22 (plain Python, no Houdini needed)

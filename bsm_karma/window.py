@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : The Karma Builder dialog window: assembles the tabs, collects the settings and runs the build.
 
 # Houdini : 22
@@ -192,6 +192,7 @@ class KarmaBuilderUI(SceneTab, LightingTab, AtmosphereTab, MaterialsTab, ShaderT
         step("timer", self._hdri_preview_timer.stop)
         step("live timer", self._live_timer.stop)
         step("AMD check", self._stop_amd_check)
+        step("update check", self._stop_update_check)
         step("material edit", self._flush_shader_edit)
 
         step("viewport panel", lambda: self._close_pane_tab(self._karma_scene_viewer))

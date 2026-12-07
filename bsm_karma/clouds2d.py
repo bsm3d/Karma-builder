@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Procedural 2D cloud layer rendered as a lat-long texture for a dome light, with its cache and the cloud card file.
 
 # Houdini : 22

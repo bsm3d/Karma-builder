@@ -1,6 +1,6 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Live update that schedules a rebuild after a value changes, with a delay and a separate check for structure changes.
 
 # Houdini : 22 (PySide6 only, no hou calls)

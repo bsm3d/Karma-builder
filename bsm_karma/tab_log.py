@@ -1,16 +1,19 @@
 # BSM Karma Builder
 # © Benoit Saint-Moulin - 2026
-# Version du fichier : 1.7.4
+# Version du fichier : 1.8.0
 # Fonction du fichier : Log and About tabs of the Karma Builder dialog, with the controls of the debug log file.
 
 # Houdini : 22 (PySide6 only, no hou calls)
 
 import datetime
+import html
 import os
+import threading
 from hutil.Qt import QtWidgets, QtCore, QtGui
+from . import update
 from .config import SCRIPT_VERSION
 from .logo import logo_pixmap
-from .debuglog import _debug, _debug_session_header, _debug_state, debug_log_path
+from .debuglog import _debug, _debug_session_header, _debug_state, _guarded_slot, debug_log_path
 from .styles import _C
 from .util import _tool_data_folder
 from .widgets import wrap_tab
@@ -44,6 +47,23 @@ class LogTab:
         lbl_version = QtWidgets.QLabel("Version : {}".format(SCRIPT_VERSION))
         lbl_version.setAlignment(QtCore.Qt.AlignCenter)
         layout_about.addWidget(lbl_version)
+
+        row_update = QtWidgets.QHBoxLayout()
+        row_update.addStretch(1)
+        self.btn_check_update = QtWidgets.QPushButton("Check for Updates")
+        self.btn_check_update.setToolTip(
+            "Ask GitHub for the latest release of Karma Builder and compare it with this version.\n"
+            "Nothing is sent but the request, nothing is downloaded or installed.")
+        self.btn_check_update.clicked.connect(self.on_check_update)
+        row_update.addWidget(self.btn_check_update)
+        row_update.addStretch(1)
+        layout_about.addLayout(row_update)
+        self.lbl_update = QtWidgets.QLabel()
+        self.lbl_update.setAlignment(QtCore.Qt.AlignCenter)
+        self.lbl_update.setWordWrap(True)
+        self.lbl_update.setOpenExternalLinks(True)
+        self.lbl_update.setVisible(False)
+        layout_about.addWidget(self.lbl_update)
 
         lbl_sub = QtWidgets.QLabel("Procedural Environment & Render Setup\nfor SideFX Houdini")
         lbl_sub.setAlignment(QtCore.Qt.AlignCenter)
@@ -91,6 +111,60 @@ class LogTab:
         layout_about.addStretch(1)
 
         tabs.addTab(wrap_tab(tab_about), "About")
+
+    # ------------------------------------------------------------
+    # GitHub can take seconds, or never answer on an offline machine: the request runs in a thread and a timer
+    # reads the answer on the main thread, like the AMD check.
+    def on_check_update(self, *_):
+        if getattr(self, "_update_check", None) is not None:
+            return   # a check is already running
+        answer = {}
+        worker = threading.Thread(target=lambda: answer.update(result=update.check_latest()), daemon=True)
+        timer = QtCore.QTimer(self)
+        timer.setInterval(100)
+        self._update_check = timer
+        self.btn_check_update.setEnabled(False)
+        self._set_update_status("Asking GitHub...")
+
+        @_guarded_slot
+        def done(dialog):
+            if worker.is_alive():
+                return
+            dialog._stop_update_check()
+            dialog._show_update_answer(answer.get("result") or {"state": "error", "reason": "no answer"})
+        timer.timeout.connect(lambda: done(self))
+        worker.start()
+        timer.start()
+
+    # ------------------------------------------------------------
+    def _stop_update_check(self):
+        timer, self._update_check = getattr(self, "_update_check", None), None
+        if timer is not None:
+            timer.stop()
+            timer.deleteLater()
+        self.btn_check_update.setEnabled(True)
+
+    # ------------------------------------------------------------
+    def _set_update_status(self, text, rich=False):
+        self.lbl_update.setTextFormat(QtCore.Qt.RichText if rich else QtCore.Qt.PlainText)
+        self.lbl_update.setText(text)
+        self.lbl_update.setVisible(bool(text))
+
+    # ------------------------------------------------------------
+    # the link is one of the repository (update._release_link), the version only digits: safe in the rich text
+    def _show_update_answer(self, answer):
+        state, latest = answer.get("state"), answer.get("latest", "")
+        if state == "newer":
+            link = answer.get("url") or update.RELEASES_PAGE
+            self._set_update_status('Version {} is available: <a href="{}" style="color: {};">download it on GitHub</a>'.format(
+                html.escape(latest), html.escape(link, quote=True), _C["link"]), rich=True)
+            self.log_message("[INFO] Karma Builder {} is available: {}".format(latest, link))
+        elif state in ("same", "older"):
+            self._set_update_status("Karma Builder is up to date (latest on GitHub: {}).".format(latest))
+        else:
+            reason = answer.get("reason") or "unknown error"
+            self._set_update_status("Update check failed: {}".format(reason))
+            self.log_message("[WARN] Update check failed: {}".format(reason))
 
     # ------------------------------------------------------------
     # The HDA does not carry the guide (screenshots): it is read from the folder of the tool when it is there, else the site.
